@@ -43,20 +43,27 @@
 
   window.buildFloro = function () {
     const g = new T.Group(); g.name = 'VB Florø';
-    const navy = mat(0x1a2740, .45), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x1c6844, .85), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);
+    const navy = mat(0x1a2740, .68), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x35893f, .8), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);
     const put = (geo, mt) => { const M = new T.Mesh(geo, mt); M.castShadow = M.receiveShadow = true; g.add(M); return M; };
     put(skin(d => KEEL(d), () => .12, 12), boot); put(skin(() => .12, d => TOP(d), 14), navy);
     put(deck(.2, 14, .62, .08), green); put(deck(13.3, L, 3.56, .06), green);
     const b = batch(g);
     // aft deck: planks inside a green margin, roller, bitts, tow rails, freeing ports
-    for (let i = 0; i < 19; i++) b.box(wood, 10.2, .05, .33, m(8.3), .66, -3.42 + i * .38);
-    b.cyl(rust, .48, 4.3, m(.42), .5, 0, Math.PI / 2, 0, 0, 28); b.box(navy, .9, 1.1, .5, m(.5), .55, 2.45).box(navy, .9, 1.1, .5, m(.5), .55, -2.45).box(navy, .12, 1.3, 6, m(.05), -.12, 0);
-    for (const s of [1, -1]) { b.wedge(navy, .1, [m(.05), m(1.6), .35], 1.35, [m(.55), m(1.6), .2], s * 2.95); b.box(black, .35, .7, 1.0, m(-.02), .35, s * 2.8);
-      for (const x of [3.6, 4.6]) b.cyl(green, .17, 1.05, m(x), 1.15, s * 3.35); b.box(yellow, 1.75, .13, .5, m(4.1), 1.72, s * 3.35);
+    for (let i = 0; i < 19; i++) b.box(wood, 8.3, .05, .33, m(8.4), .66, -3.42 + i * .38);
+    b.cyl(rust, .48, 3.1, m(.42), .5, 0, Math.PI / 2, 0, 0, 28); b.box(navy, .12, 1.3, 6, m(.05), -.12, 0);
+    b.box(black, 3.2, .07, 3.1, m(2.45), .66, 0);                                  // black plate in the working area
+    for (const s of [1, -1]) { // bulwark slopes down and in to the roller
+      const A = [m(.02), .92, s * 1.56], B = [m(.02), .98, s * 3.2], C = [m(1.5), 1.46, s * 4.45], D = [m(1.35), 1.02, s * 1.62], E = [m(1.75), 1.12, s * 3.3], dn = q => [q[0], .1, q[2]], quad = (a, b, c, d) => [...a, ...b, ...c, ...a, ...c, ...d];
+      b.poly(navy, [...A, ...B, ...E, ...A, ...E, ...D, ...B, ...C, ...E, ...quad(A, B, dn(B), dn(A)), ...quad(A, D, dn(D), dn(A)), ...quad(D, E, dn(E), dn(D)), ...quad(E, C, dn(C), dn(E))]);
+      b.box(black, .35, .7, 1.0, m(-.02), .35, s * 2.8);
+      b.cyl(yellow, .3, .42, m(2.5), .85, s * 2.75).cyl(black, .24, .3, m(2.5), 1.2, s * 2.75).cyl(black, .3, .06, m(2.5), 1.36, s * 2.75); // capstans
+      for (const x of [4.2, 5.0]) { const w = half(x, 1.1); b.cyl(navy, .14, .6, m(x), 1.12, s * (w - .3), Math.PI / 2).cyl(yellow, .17, .05, m(x), 1.12, s * (w - .62), Math.PI / 2); }
       b.tube(black, [[m(5.6), .7, s * 4.1], [m(5.7), 1.6, s * 4.1], [m(6.4), 1.9, s * 4.1], [m(9), 2.0, s * 4.1], [m(11.6), 2.05, s * 4.1], [m(12.3), 2.9, s * 4.25], [m(13.2), 3.15, s * 4.3]], .13, 8); for (const x of [7, 9, 11]) b.rod(black, [m(x), .65, s * 4.1], [m(x), 1.95, s * 4.1], .08);
       for (let i = 0; i < 9; i++) b.box(green, .55, .16, .06, m(6.2 + i * .78), .83, s * (half(6.2 + i * .78, .83) + .01)); }
-    for (const s of [.32, -.32]) b.cyl(steel, .14, .9, m(1.5), 1.05, s);           // towing pins
-    b.box(steel, 1.3, .06, 1.5, m(1.7), .68, 0);
+    for (const s of [1, -1]) b.cyl(rust, .23, 1.1, m(2.2), 1.22, s * .64, 0, 0, 0, 20).box(yellow, .36, .1, .92, m(2.2), 1.82, s * .465).cyl(yellow, .24, .1, m(2.2), 1.82, s * .7, 0, 0, 0, 18); // towing pins, raised, tops closed over the wire
+    b.cyl(yellow, .24, .04, m(3.4), .71, 0, 0, 0, 0, 20);                            // shark jaw, lowered flush with the deck (confirmed by the owner)
+    for (const z of [-2.55, 2.55]) b.box(green, 8.1, .03, .12, m(8.4), .69, z); for (const x of [6.7, 9.2, 11.5]) b.box(green, .12, .03, 7.1, m(x), .69, 0);
+    b.box(yellow, .9, .7, .8, m(6.6), 1.0, -4.55);
     // house on the main deck, open aft: door, the yellow port the tow wire comes out of
     b.wedge(cream, .62, [m(13.4), m(16.5), 4.35], 3.52, [m(13.4), m(16.5), 4.35]); b.box(cream, 1.2, .16, 9.6, m(13.5), 3.5, 0).box(white, .07, 1.95, 2.9, m(13.36), 1.75, -1.9).box(dark, .1, .05, 2.9, m(13.33), 1.75, -1.9);
     b.box(yellow, .1, 1.15, 1.55, m(13.35), 2.45, .75).box(black, .12, .8, 1.15, m(13.33), 2.45, .75); b.box(dark, .1, 1.9, .9, m(13.35), 1.65, 2.9).cyl(steel, .5, 1.0, m(12.7), 1.25, 3.2, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 2.7, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 3.7, Math.PI / 2);
@@ -81,7 +88,7 @@
     // rails
     b.rail(black, [[m(17.7), 3.55], [m(27.1), 2.95], [m(27.1), -2.95], [m(17.7), -3.55]], 6.35); b.rail(cream, [[m(17.6), 2.6], [m(24.2), 1.6], [m(24.2), -1.6], [m(17.6), -2.6], [m(17.6), 2.6]], 10.4, .95); for (const s of [1, -1]) b.rail(black, [[m(13.2), s * 4.7], [m(15.4), s * 5.15], [m(19.8), s * 5.2]], 3.58); b.rail(black, [[m(13.2), -4.7], [m(13.2), 4.7]], 3.58);
     // on the upper deck aft: big reel under a blue cover, crane, covered boat with davit
-    b.cyl(black, 1.12, .1, m(15.9), 4.85, -.15, Math.PI / 2, 0, 0, 26).cyl(black, 1.12, .1, m(15.9), 4.85, 1.75, Math.PI / 2, 0, 0, 26).cyl(tarp, .82, 1.8, m(15.9), 4.85, .8, Math.PI / 2, 0, 0, 22).box(dark, 1.6, .4, 2.3, m(15.9), 3.8, .8);
+    b.cyl(black, 1.12, .1, m(15.9), 4.85, .15, Math.PI / 2, 0, 0, 26).cyl(black, 1.12, .1, m(15.9), 4.85, 2.05, Math.PI / 2, 0, 0, 26).cyl(tarp, .82, 1.8, m(15.9), 4.85, 1.1, Math.PI / 2, 0, 0, 22).box(dark, 1.6, .4, 2.3, m(15.9), 3.8, 1.1);
     b.cyl(dark, .3, 2.7, m(14.3), 4.9, 3.2).box(black, .55, .5, .55, m(14.3), 6.2, 3.2).rod(black, [m(14.3), 6.3, 3.2], [m(16.4), 5.9, 3.3], .2, 8).rod(black, [m(16.4), 5.9, 3.3], [m(15.1), 4.0, 3.3], .14, 8);
     b.add(tarp, new T.CapsuleGeometry(.6, 2.7, 5, 12), m(15.4), 4.55, -3.4, 0, 0, Math.PI / 2); b.box(dark, 2.4, .5, .9, m(15.4), 3.85, -3.4); b.rod(dark, [m(17.3), 3.6, -4.2], [m(17.1), 5.2, -4.2], .14, 8).rod(dark, [m(17.1), 5.2, -4.2], [m(14.9), 5.9, -4.0], .13, 8);
     for (const z of [-1.1, .3, 1.1]) b.box(blue, .55, .95, .6, m(18.6), 6.85, z);
@@ -105,7 +112,7 @@
     name(['VB FLORØ'], .62, 26.9, 4.88); name(['VB FLORØ', 'FLORØ'], .38, 3.5, 1.1);
     const radar = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), blue); radar.position.set(m(23), 12.15, 0); g.add(radar); g.userData.radar = radar;
     /* where things act, for the simulator: metres in this model's own axes */
-    g.userData.points = { wirePort: V(m(13.3), 2.45, .75), roller: V(m(.42), 1.0, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
+    g.userData.points = { wirePort: V(m(13.3), 2.45, .75), roller: V(m(.42), 1.0, 0), pins: V(m(2.2), 1.3, 0), sharkJaw: V(m(3.4), .7, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
     return g;
   };
 })();
