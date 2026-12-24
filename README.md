@@ -8,6 +8,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
 - `app/tug.js` – the tug, built from numbers. The top of the file says what is measured, read from photos and guessed
 - `app/view.js` – the viewer
+- `shell/` – the Windows program. `app/version.json` holds the version. To send out an update: change the number and the notes there, run `node tools/pack.js`, and push. The program finds it in `updates/`
 - `lab/index.html` – test bench 1: the tow wire (open in a browser)
 - `lab/physics_core.js` – sea and wire physics. Run `node lab/known_answers.js` after every change
 - `lab/tug.html` – test bench 2: drive the tug alone. `app/tug_physics.js` is how she moves. Run `node lab/tug_answers.js` after every change

@@ -23,6 +23,13 @@ Small simulators that test one thing each. When something is wrong in the big on
 
 **Bench 4, first version (24 December 2026):** barge on wire and bridle behind VB Florø, sheering by itself. Forces on the barge are measured ones for a barge of nearly the same shape (Fitriadhy, Yasukawa & Koh 2013). Without skegs she turns 50 degrees (paper 51), with two skegs she is steady (paper: steady). Another barge (Lee & Lee 2016) went 28 degrees out on one line and 20 with a bridle: ours 27 and 21. **Does not match well:** twice the line gave 46 % less there, ours 25 % less. No waves, no wash on the barge, no current yet.
 
+**Kristian on bench 4:** the barge swings as a troublesome barge should. VB Florø would zigzag more, because the pull to the side comes faster than the autopilot reacts. Autopilot made slower: she now wanders about 7 degrees each way with 200 m of wire (2.5 before).
+
+**For the Windows program (Kristian, 24 December 2026):**
+- *Other tugs to train on.* Each tug is a data file with a source for every number, plus colours and a hull shape made from its measures. Conventional tugs with rudders need their own steering, so azimuth tugs come first.
+- *Several players, one tug each.* One computer runs the whole world, and the others send their handles and get positions back. First on the same network, then over a private network such as Tailscale. A tug nobody steers can hold her course or lie still.
+- What this asks of the world from the start: any number of tugs, barges and wires, every wire goes from any point to any other, and no part of the code may think there is only one tug.
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

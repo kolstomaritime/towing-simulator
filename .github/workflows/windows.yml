@@ -1,0 +1,57 @@
+name: Windows program
+# Runs every check, builds the program on a Windows machine, opens every page in it, and makes a download when shell/package.json has a new version number
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Checks of the physics, controller and updates
+        run: |
+          set -e
+          for t in lab/known_answers lab/tug_answers lab/approach_answers lab/approach_helmsman lab/gamepad_answers lab/tow_answers shell/update_test; do echo "== $t"; node $t.js; done
+      - name: The update file matches the program
+        run: node tools/pack.js && node -e "const u=JSON.parse(require('fs').readFileSync('updates/latest.json')),v=JSON.parse(require('fs').readFileSync('app/version.json'));if(u.version!==v.version)process.exit(1)"
+      - name: Build
+        run: |
+          set -e
+          mkdir -p dist/content && cp -r app lab dist/content/
+          mkdir -p dist/shell && cp shell/main.js shell/preload.js shell/update.js shell/package.json dist/shell/
+          npm install --no-save --no-audit --no-fund electron@45.8.2 @electron/packager@18
+          npx electron-packager dist/shell "Towing Simulator" --platform=win32 --arch=x64 --electron-version=45.8.2 --out=dist/out --overwrite --extra-resource=dist/content
+          cp README.md "dist/out/Towing Simulator-win32-x64/README.md"
+          mv "dist/out/Towing Simulator-win32-x64" "dist/out/Towing Simulator"
+          ls -la "dist/out/Towing Simulator" | head -40
+      - name: Open every page in the program
+        shell: pwsh
+        run: |
+          $d = "$PWD\dist\out\Towing Simulator"
+          $p = Start-Process -FilePath "$d\Towing Simulator.exe" -ArgumentList "--self-test","--use-angle=swiftshader","--enable-unsafe-swiftshader" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); "Stopped after 4 minutes" }
+          Get-Content "$d\data\self-test\report.txt"
+          Copy-Item -Recurse "$d\data\self-test" "$PWD\dist\self-test"
+          Remove-Item -Recurse -Force "$d\data"
+          if (-not (Select-String -Path "$PWD\dist\self-test\report.txt" -Pattern "SELF-TEST OK" -Quiet)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: self-test, path: dist/self-test }
+      - name: Download for GitHub
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -e
+          V=$(node -p "JSON.parse(require('fs').readFileSync('app/version.json')).version"); S=$(node -p "require('./shell/package.json').version")
+          if gh release view "program-$S" >/dev/null 2>&1; then echo "Program $S is already out"; exit 0; fi
+          (cd dist/out && 7z a -tzip -mx=7 ../Towing-Simulator-Windows.zip "Towing Simulator" >/dev/null)
+          gh release create "program-$S" dist/Towing-Simulator-Windows.zip --title "Towing Simulator $V for Windows" --notes "Unzip anywhere, also on a USB stick, and start Towing Simulator.exe. Works without internet. Newer versions are fetched from inside the program. Not approved training, not a towing calculation and not a stability assessment."

@@ -49,6 +49,10 @@
   const sheer = q => { const A = at(q.s, TUGX, 0), dx = A.p[0] - q.b.X, dz = A.p[2] - q.b.Z; return { off: T.wrap(Math.atan2(dz, dx) - q.s.h), yaw: T.wrap(q.b.h - q.s.h) }; };
   // a steady hand on the wheel: both handles together
   function helm(s, course, f) { const e = T.wrap(course - s.h), a = -Math.max(-.6, Math.min(.6, e * 1.6 - s.r * 14)); return { port: { a, f }, stbd: { a, f }, bow: 0 }; }
-  const W = { GEAR, Wire3, make, start, step, sheer, helm, H, TUGX, at };
+  /* An ordinary autopilot: it sees the heading a little late, leaves small errors alone and moves the handles slowly,
+     so the tow pushes her off before she answers. Tuned to Kristian's description (24 December 2026), not to a real autopilot. */
+  function autopilot() { let seen = null, rate = 0, sum = 0, act = 0; const LATE = 4, DEAD = 1.5 * T.D, SPEED = 2.5 * T.D, lim = (x, a) => Math.max(-a, Math.min(a, x));
+    return (s, course, f, h) => { if (seen === null) seen = s.h; const old = seen; seen += (s.h - seen) * h / LATE; rate += ((seen - old) / h - rate) * h / LATE; const e = T.wrap(course - seen), x = Math.abs(e) < DEAD ? 0 : e - Math.sign(e) * DEAD; sum = lim(sum + x * h * .008, .12); act += lim(lim(x * .8 - rate * 3 + sum, .35) - act, SPEED * h); return { port: { a: -act, f }, stbd: { a: -act, f }, bow: 0 }; }; }
+  const W = { autopilot, GEAR, Wire3, make, start, step, sheer, helm, H, TUGX, at };
   if (N) module.exports = W; else window.TOW = W;
 })();

@@ -1,0 +1,5 @@
+/* node tools/pack.js : makes updates/<version>.tsu and updates/latest.json from app/ and lab/ */
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), { sha } = require('../shell/update.js'), R = path.join(__dirname, '..'), v = JSON.parse(fs.readFileSync(path.join(R, 'app/version.json'))), files = {};
+for (const d of ['app', 'lab']) for (const f of fs.readdirSync(path.join(R, d)).sort()) { const b = fs.readFileSync(path.join(R, d, f)); files[d + '/' + f] = { sha256: sha(b), data: b.toString('base64') }; }
+const out = zlib.gzipSync(JSON.stringify({ kind: 'towing-simulator', version: v.version, shell: v.shell, files }), { level: 9 }), U = path.join(R, 'updates'); fs.mkdirSync(U, { recursive: true }); for (const f of fs.readdirSync(U)) if (f.endsWith('.tsu')) fs.unlinkSync(path.join(U, f));
+fs.writeFileSync(path.join(U, v.version + '.tsu'), out); fs.writeFileSync(path.join(U, 'latest.json'), JSON.stringify({ version: v.version, sha256: sha(out), notes: v.notes }, null, 1) + '\n'); console.log(v.version, Object.keys(files).length + ' files', Math.round(out.length / 1024) + ' kB');
