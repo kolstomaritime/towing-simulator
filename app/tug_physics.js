@@ -42,7 +42,7 @@
 
   /* controls: {port:{a,f}, stbd:{a,f}, bow}. a = where the handle points: that way she is pushed with pitch ahead (0 ahead, 90 deg to starboard).
      f = pitch, 1 full ahead, 0 neutral (handle straight up), -1 full astern. bow = -1..1 (+ pushes bow to starboard)
-     env: {wind m/s, windFrom, current m/s, currentTo} in radians on the water. pull: {n, dir, x, y} newtons, body direction, where it holds the tug */
+     env: {wind m/s, windFrom, current m/s, currentTo} in radians on the water. pull: one or a list of {n, dir, x, z, y}: newtons, body direction, where it acts on the tug */
   function step(s, k, c, env, dt, pull) {
     const { p } = k, F = [0, 0, 0, 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
     const cm = [c.port, c.stbd], T = [];
@@ -60,7 +60,7 @@
     F[3] += (side + lift) * (k.below - .5 * p.sideDraught);
     // wind over the deck: true wind minus her own movement (over ground, so the current counts)
     if (env.wind > 0) { const W = env.windFrom + Math.PI, gx = s.u + env.current * Math.cos(env.currentTo - s.h), gz_ = s.v + env.current * Math.sin(env.currentTo - s.h), ax = env.wind * Math.cos(W - s.h) - gx, az = env.wind * Math.sin(W - s.h) - gz_, q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .65 * p.windFront, q * az * .9 * p.windSide, p.windSideX, 0, p.windHeight); }
-    if (pull && pull.n > 0) add(pull.n * Math.cos(pull.dir), pull.n * Math.sin(pull.dir), pull.x, 0, pull.y);
+    for (const q of pull ? [].concat(pull) : []) if (q.n > 0) add(q.n * Math.cos(q.dir), q.n * Math.sin(q.dir), q.x, q.z || 0, q.y);
     const du = (F[0] + (k.m + k.mz) * s.v * s.r) / (k.m + k.mx), dv = (F[1] - (k.m + k.mx) * s.u * s.r) / (k.m + k.mz), dr = (F[2] - (k.mz - k.mx) * s.u * s.v) / (k.Iz + k.Jz);
     s.u += du * dt; s.v += dv * dt; s.r += dr * dt;
     s.hr += (F[3] - k.m * G * gz(k, s.heel) - k.Br * s.hr) / k.Ir * dt; s.heel += s.hr * dt;

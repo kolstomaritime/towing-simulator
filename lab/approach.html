@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approach test bench</title>
+<meta name="claude:search" content="Practise coming in stern first to a drifting barge with the tug VB Florø, seen in 3D, and take the barge's bridle to the shark jaw. Two handles turn the stern thrusters and set their pitch ahead or astern and a slider works the bow thruster. The barge drifts with wind and current, gives lee, and is pushed by your propeller wash. Ship handling simulator, ASD tug, test bench for a towing simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f5f6f3;--ink:#1a2740;--soft:#55617a;--line:#c9cfd6;--red:#c8202a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+#v{position:relative;height:min(62vh,640px);min-height:340px;background:#3f6f80}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#v h1{position:absolute;left:18px;top:12px;margin:0;font-size:22px;color:#fff;text-shadow:0 1px 5px #0008;pointer-events:none}
+#cam{position:absolute;left:18px;bottom:14px}#read{position:absolute;right:14px;top:10px;background:#0f1c2ee0;color:#fff;border-radius:6px;padding:8px 14px;display:grid;grid-template-columns:auto auto;gap:0 14px;font-size:15px;pointer-events:none}#read b{text-align:right;font-variant-numeric:tabular-nums;font-size:17px}
+#msg{position:absolute;left:0;right:0;top:46px;text-align:center;color:#fff;font-weight:600;font-size:19px;text-shadow:0 1px 6px #000;pointer-events:none}
+main{max-width:1320px;margin:auto;padding:16px max(2.5vw,16px) 44px}
+.r{display:flex;flex-wrap:wrap;gap:8px}button{font:600 15px/1.1 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:5px;min-height:44px;padding:0 12px;cursor:pointer}button:hover{background:#e6eaee}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #e0a000;outline-offset:2px}
+.g{display:grid;grid-template-columns:372px minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+h2{font-size:17px;margin:0 0 8px}.soft{color:var(--soft);font-size:15px;margin:6px 0 0;max-width:62ch}
+#st{display:flex;gap:16px}.pad{width:170px;height:170px;touch-action:none;cursor:pointer;display:block;border-radius:50%}figure{margin:0;text-align:center;font-size:15px}
+label{display:block;font-size:15px;color:var(--soft);margin-top:6px}output{float:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 16px 6px 0;border-bottom:1px solid var(--line)}td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}.ask td:nth-child(4){color:var(--red);font-weight:600}.sc{overflow-x:auto}
+#task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}#say{font-size:21px;font-weight:600;margin:0}#take{font-size:17px;padding:0 22px;background:var(--red);color:#fff;border-color:var(--red)}#take:disabled{background:#fff;color:#7b8699;border-color:var(--line);cursor:default}#end{grid-column:1/-1;margin:0}#end:empty{display:none}#note{margin-top:22px;border:2px solid var(--ink);padding:10px 16px}section{margin-top:28px}
+@media(max-width:980px){.g{grid-template-columns:minmax(0,1fr)}#st{justify-content:center}}@media(max-width:600px){.pad{width:150px;height:150px}#read{font-size:13px;padding:6px 10px}#read b{font-size:14px}#v h1{font-size:18px}}
+@media(max-width:640px){h1{display:none}#task{grid-template-columns:minmax(0,1fr)}#say{font-size:18px}}
+</style>
+</head>
+<body data-bench="approach">
+<div id="v"><canvas id="cv" role="img" aria-label="VB Florø coming in stern first to a barge"></canvas><h1>Approach to a drifting barge</h1><div id="msg" aria-live="polite"></div>
+<div id="read"><span>Ahead</span><b id="r1"></b><span>Sideways</span><b id="r2"></b><span>Turning</span><b id="r3"></b><span>Heading</span><b id="r4"></b><span>Heel</span><b id="r5"></b><span id="r6l">Nearest point</span><b id="r6"></b><span>Stern to her bow</span><b id="r7"></b><span>Pull in wire</span><b id="r8"></b><span>Lee</span><b id="r9"></b><span>Wash on barge</span><b id="r10"></b></div>
+<div id="cam" class="r" role="group" aria-label="Where to look from"></div></div>
+<main>
+<div id="task"><p id="say" aria-live="polite"></p><button id="take" disabled>Take the wire</button><p id="end"></p></div>
+<div class="g">
+  <div><h2>Handles</h2><div id="st"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Port, <span id="l0"></span></figure><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Starboard, <span id="l1"></span></figure></div>
+  <label for="bow">Bow thruster <output id="obow"></output></label><input type="range" id="bow" min="-1" max="1" step="0.05" value="0">
+  <div class="r" id="both" role="group" aria-label="How the handles follow each other"></div>
+  <p class="soft">Drag the dark ring to turn the handle. Drag the knob along it for pitch: forward for ahead, back for astern, middle is neutral. Red shows where the thruster and pitch really are.</p></div>
+  <div><h2>Let her do it herself</h2><div class="r" id="set"></div><label for="pw">Power for these <output id="opw"></output></label><input type="range" id="pw" min="0.1" max="1" step="0.05" value="0.6">
+  <div class="r" style="margin-top:8px"><button id="again">Start again</button><button id="go" aria-pressed="false">Pause</button></div>
+</div>
+  <div><h2>What pushes on her</h2>
+  <label for="w">Wind <output id="ow"></output></label><input type="range" id="w" min="0" max="25" step="1" value="0">
+  <label for="wd">Wind from (000° is up) <output id="owd"></output></label><input type="range" id="wd" min="0" max="345" step="15" value="90">
+  <label for="c">Current, setting to starboard at start <output id="oc"></output></label><input type="range" id="c" min="0" max="3" step="0.1" value="0">
+  <p class="soft">Ready-made weather:</p><div class="r" id="wx"></div></div>
+</div>
+<section><h2>What is in it, and what is guessed</h2><p class="soft" style="max-width:90ch">The barge weighs about 6000 tonnes, drifts and swings with the wind and current, and is pushed when your propeller wash hits her. Behind her there is less wind. Touching her pushes you both. Guessed: how much of the wash pushes her, how much lee she gives, how far the wire can be passed, how fast the tugger pulls, and that the light wire parts at 15 tonnes. There are no waves yet.</p></section>
+<div id="note"><b>A test of our calculations, not of the real tug.</b> Weight, stability, the barge and the hull under water are guesses until we have her papers. Do not use it to judge what she can take.</div>
+</main>
+<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="../app/tug.js"></script><script src="tug_bench.js"></script>
+<script>{ const $ = i => document.getElementById(i); [['Calm', 0, 0, 0], ['Breeze from ahead of you', 8, 0, 0], ['Breeze from behind the barge', 8, 180, 0], ['Wind on the side', 12, 90, 0], ['Current', 0, 0, 1.5]].forEach(([n, w, d, c]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => [['w', w], ['wd', d], ['c', c]].forEach(([i, v]) => { $(i).value = v; $(i).dispatchEvent(new Event('input')); }); $('wx').append(b); }); }</script>
+</body></html>
