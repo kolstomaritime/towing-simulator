@@ -19,6 +19,10 @@ Small simulators that test one thing each. When something is wrong in the big on
 | 3. Approach | Suction and pressure close to another hull, wash, lee | Forces grow with speed squared and shrink with distance, right direction along the hull, against published tests. Kristian's judgement |
 | 4. Tow alone | Barge resistance and sheering, with and without skegs | Longer wire gives less sheer, skegs nearly remove it |
 
+**The approach, as Kristian does it (24 December 2026):**
+- *Large barge with its own bridle* on the bow, lowered with the barge's HPU winch: stern first towards her bow. Receive a wire, pull it in over the deck with the tugger, and into the shark jaw. Built first.
+- *Smaller barge without a bridle:* alongside at the bow to put ABs aboard and crane the towing gear over. Needs contact between the hulls and the crane's reach. Built second.
+
 A known accident as an extra check: a conventional tug was pulled over about 10 seconds after the bridle came tight at 4.6 knots (MAIB report 17/2024). The physics must be able to produce that kind of speed, with that kind of tug.
 
 ## The world

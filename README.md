@@ -2,7 +2,7 @@
 
 A Windows program for towing with VB Florø: free play, "what if" and training.
 
-**Status:** 24 December 2026. The 3D model of the tug and test bench 1 (the tow wire) are in place.
+**Status:** 24 December 2026. The 3D model of the tug and test benches 1 (tow wire) and 2 (the tug alone) are in place.
 
 ## In this repository
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
@@ -10,6 +10,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `app/view.js` – the viewer
 - `lab/index.html` – test bench 1: the tow wire (open in a browser)
 - `lab/physics_core.js` – sea and wire physics. Run `node lab/known_answers.js` after every change
+- `lab/tug.html` – test bench 2: drive the tug alone. `app/tug_physics.js` is how she moves. Run `node lab/tug_answers.js` after every change
 - `docs/PLAN.md` – the plan
 - `app/three.js` – the 3D library (three.js, MIT licence)
 
