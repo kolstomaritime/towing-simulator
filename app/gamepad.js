@@ -9,7 +9,7 @@
     const b = i => { const q = g.buttons[i]; return q ? Math.max(q.value || 0, q.pressed ? 1 : 0) : 0; }, a = i => g.axes[i] || 0, std = g.mapping === 'standard', hat = std ? 9 : g.axes[9] === undefined ? 9 : g.axes[9];
     return { sticks: [[a(0), a(1)], std ? [a(2), a(3)] : [a(2), a(5)]], up: [b(4), b(5)], down: [b(6), b(7)],
       left: std ? b(14) : +(hat > .5 && hat < .95), right: std ? b(15) : +(hat > -.6 && hat < -.2),
-      cross: b(std ? 0 : 1), circle: b(std ? 1 : 2), square: b(std ? 2 : 0), triangle: b(3), options: b(9) };
+      upd: std ? b(12) : 0, dnd: std ? b(13) : 0, cross: b(std ? 0 : 1), circle: b(std ? 1 : 2), square: b(std ? 2 : 0), triangle: b(3), options: b(9) };
   }
   /* st: from make(). c: the handles now {port:{a,f}, stbd:{a,f}, bow}. way: 1 facing forward, -1 facing aft.
      Returns {c, used, press}: new handles, whether he touched anything that steers, and which buttons were just pressed */
@@ -25,7 +25,7 @@
     const t = (q.right - q.left) * way; if (t || st.bow) { used = true; const d = dt / .8; st.bow += Math.max(-d, Math.min(d, t - st.bow)); if (Math.abs(st.bow) < 1e-6) st.bow = 0; n.bow = st.bow; }
     for (const k of ['cross', 'circle', 'square', 'triangle', 'options']) { const on = q[k] > .5; press[k] = on && !st.was[k]; st.was[k] = on; }
     if (press.cross) { n.port.f = n.stbd.f = n.bow = st.bow = 0; st.stop = [1, 1]; used = true; }
-    return { c: n, used, press };
+    return { c: n, used, press, reel: q.dnd - q.upd };
   }
   const P = { make, read, look };
   if (typeof module !== 'undefined') module.exports = P; else window.PAD = P;

@@ -30,6 +30,11 @@ Small simulators that test one thing each. When something is wrong in the big on
 - *Several players, one tug each.* One computer runs the whole world, and the others send their handles and get positions back. First on the same network, then over a private network such as Tailscale. A tug nobody steers can hold her course or lie still.
 - What this asks of the world from the start: any number of tugs, barges and wires, every wire goes from any point to any other, and no part of the code may think there is only one tug.
 
+**First job with several tugs (Kristian, 24 December 2026): a container feeder in and out of Larvik.** Two tugs on her starboard side, one just aft of the bow and one aft just under the wheelhouse, or one tug when her own bow thruster works. She lies with her port side to the container quay, just inside the breakwater. Bench 5, first version, does this with a computer pilot: arrival with a swing, last stretch, leaving.
+- *Known:* 161.26 x 25 m, Lpp 150.95, light ship 8198 t, 35.3 t per cm, fixed propeller, 800 kW bow thruster (ship lists). Quay 305 m, 9.5 m deep (port, Coastal Administration). Over 150 m: two tugs, one of them at least 30 t and tractor or the same, unless the pilot finds the thruster good enough (Coastal Administration document 641-4, 2022).
+- *Guessed, to ask about:* which way she is swung, where the tugs meet her and with which line, how long lines, how fast she comes in, typical orders, engine and rudder response, how much wash takes from a pull.
+- *Missing:* pressure and suction along the hull, underway with tugs alongside at speed, current from the river, waves, mooring lines, a second player.
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

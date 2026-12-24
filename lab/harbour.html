@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Larvik with a container feeder</title>
+<meta name="claude:search" content="Assist a 161 m container feeder in and out of Larvik with one or two ASD tugs. A pilot gives orders to push and pull, and you drive the forward or the aft tug, seen in 3D. Harbour towage simulator with bow thruster, wind, quay speed and lines.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#c3cddb;--line:#ffffff40;--glass:#0f1c2ecc;--red:#c8202a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:#3f6f80;color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#v{position:fixed;inset:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:600 14px/1.1 "Segoe UI",system-ui,sans-serif;color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:5px;min-height:36px;padding:0 11px;cursor:pointer}button:hover{background:#2b3d58}button[aria-pressed=true],button[aria-expanded=true]{background:#fff;color:#14233a}:focus-visible{outline:3px solid #ffc53d;outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:6px}
+#task{position:absolute;left:12px;top:12px;max-width:min(430px,calc(100% - 230px));background:var(--glass);border-radius:6px;padding:9px 13px}#say{margin:0;font-weight:600}#take{margin-top:8px;background:var(--red);border-color:var(--red)}#take:disabled{display:none}#end{margin:6px 0 0}#end:empty{display:none}
+#read{position:absolute;right:12px;top:12px;background:var(--glass);border-radius:6px;padding:7px 12px;display:grid;grid-template-columns:auto auto;gap:0 12px;font-size:14px;pointer-events:none}#read b{text-align:right;font-variant-numeric:tabular-nums}#read:not(.all) .x{display:none}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:600;font-size:22px;text-shadow:0 1px 6px #000;pointer-events:none}
+#low{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:end;pointer-events:none}#low>*>*{pointer-events:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0 0;font-size:14px}dt{font-weight:600;white-space:nowrap}dd{margin:0;color:var(--soft)}.hint{display:none}body.pad .hint{display:block;font-size:13px;color:#dfe7f1}figure{margin:0;text-align:center;font-size:14px;text-shadow:0 1px 4px #000}figure canvas{margin:0 auto 3px}canvas.pad{width:150px;height:150px;touch-action:none;cursor:pointer;display:block;border-radius:50%;opacity:.9}
+#mid{display:grid;justify-items:center;gap:7px}#mid .r{justify-content:center}#mid label{width:min(300px,100%);background:var(--glass);border-radius:6px;padding:4px 12px 0;margin:0}
+#menu{position:absolute;left:12px;top:12px;bottom:206px;width:min(360px,calc(100% - 24px));overflow:auto;background:#0f1c2ef2;border-radius:6px;padding:12px 16px 16px;z-index:2}#menu[hidden]{display:none}
+h2{font-size:16px;margin:18px 0 7px}#menu>h2:first-of-type{margin-top:10px}.soft{color:var(--soft);font-size:14px;margin:6px 0 0}label{display:block;font-size:14px;color:var(--soft);margin-top:6px}output{float:right;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:28px;margin:0;accent-color:#fff}
+@media(max-width:700px){#low{grid-template-columns:auto auto;justify-content:space-between;gap:8px}#mid{grid-column:1/-1;grid-row:1}canvas.pad{width:140px;height:140px}#menu{bottom:12px}#task{max-width:calc(100% - 196px);font-size:14px;padding:7px 10px}#read{font-size:12.5px;padding:6px 9px;gap:0 8px}}
+@media(max-height:560px){canvas.pad{width:120px;height:120px}#menu{bottom:12px}}
+#task{max-width:min(520px,calc(100% - 250px))}#ord{font-size:24px;line-height:1.15;font-weight:700;margin:0 0 3px}#say{font-weight:400;color:var(--soft)}#ord.pull{color:#ffc53d}#ord.push{color:#9fe0b0}#menu select{font:600 14px "Segoe UI",system-ui,sans-serif;min-height:36px;width:100%;background:#16243b;color:#fff;border:1px solid var(--line);border-radius:5px;padding:0 8px}
+#read hr{grid-column:1/-1;border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}#low.watch #L,#low.watch #R,#low.watch .drv{visibility:hidden}@media(max-width:700px){#task{max-width:calc(100% - 196px)}#ord{font-size:18px}}
+</style>
+</head>
+<body data-bench="harbour">
+<h1 class="vh">Larvik with a container feeder</h1>
+<div id="v"><canvas id="cv" role="img" aria-label="A container ship with tugs off the container quay in Larvik"></canvas><div id="msg" aria-live="polite"></div>
+<div id="task"><p id="ord" aria-live="polite"></p><p id="say"></p><p id="end"></p></div>
+<div id="read"><span>You push</span><b id="r1"></b><span>You pull</span><b id="r2"></b><span>Line out</span><b id="r3"></b><span>Off square</span><b id="r4"></b><hr><span>Her bow to quay</span><b id="r5"></b><span>Her stern to quay</span><b id="r6"></b><span>Bow moves</span><b id="r7"></b><span>Stern moves</span><b id="r8"></b><span class="x">Her speed</span><b class="x" id="r9"></b><span class="x">Her heading</span><b class="x" id="r10"></b><span class="x">Turning</span><b class="x" id="r11"></b><span class="x">Her engine</span><b class="x" id="r12"></b><span class="x">Bow thruster</span><b class="x" id="r13"></b><span class="x">Other tug</span><b class="x" id="r14"></b><span class="x">Your heel</span><b class="x" id="r15"></b></div>
+<div id="low"><div id="L"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Port, <span id="l0"></span></figure><span class="hint" style="text-align:center">L1 up, L2 down</span></div><div id="mid">
+<div class="r"><div id="cam" class="r" role="group" aria-label="Where to look from"></div><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div>
+<div class="r drv"><button id="in">Heave in</button><button id="out">Pay out</button><button id="let">Let go</button><button id="neu">Neutral</button><button id="aft">Facing forward</button></div></div><div id="R"><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Starboard, <span id="l1"></span></figure><span class="hint" style="text-align:center">R1 up, R2 down</span></div></div>
+<div id="menu" hidden><button id="mc">Close menu</button>
+<h2>The job</h2><div class="r" id="kind" role="group" aria-label="Which job"></div>
+<h2>Who helps her</h2><div class="r" id="help" role="group" aria-label="Number of tugs"></div>
+<h2>You drive</h2><div class="r" id="who" role="group" aria-label="Which tug you drive"></div>
+<h2>Swing on the way in</h2><div class="r" id="sw" role="group" aria-label="Which way she is swung"></div>
+<h2>This run</h2><div class="r"><button id="again">Start again</button><button id="go">Pause</button><button id="more" aria-pressed="false">Show all numbers</button><button id="voice" aria-pressed="false">Say the orders</button></div><div class="r" id="tm" style="margin-top:6px" role="group" aria-label="How fast time runs"></div>
+<h2>Wind</h2><label for="w">Strength <output id="ow"></output></label><input type="range" id="w" min="0" max="20" step="1" value="0"><label for="wd">From <output id="owd"></output></label><input type="range" id="wd" min="0" max="345" step="15" value="195">
+<h2>Handles</h2><div class="r" id="both" role="group" aria-label="How the handles follow each other"></div><label for="bow">Your bow thruster <output id="obow"></output></label><input type="range" id="bow" min="-1" max="1" step="0.05" value="0"><p class="soft">Drag the ring to turn a handle and the knob for pitch.</p>
+<h2>Controller</h2><p class="soft">Sticks and shoulder buttons as before. Arrows left and right: bow thruster. Arrow up: heave in. Arrow down: pay out. &#10005; neutral, &#9633; facing aft or forward, &#9651; next view, Options pause.</p>
+<h2>What is known, and what is guessed</h2><p class="soft">The harbour is traced from Kartverket's map (CC BY 4.0). The ship has the measures of the feeder that calls most often: 161 x 25 m, 9.0 m draught, about 21 900 tonnes, fixed propeller and an 800 kW bow thruster. Guessed: rudder and propeller size, wind area, fenders, shallow water, how much wash takes from a pull, where the tugs make fast and how the pilot works. No current and no waves. Pressure and suction along her side are not in it yet.</p><p class="soft"><b>A test of our calculations. Not for navigation, and not approved training.</b></p></div>
+</div>
+<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="../app/ship_physics.js"></script><script src="../app/larvik.js"></script><script src="../app/tug.js"></script><script src="../app/feeder.js"></script><script src="../app/handles.js"></script><script src="../app/gamepad.js"></script><script src="harbour_bench.js"></script>
+</body></html>
