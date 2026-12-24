@@ -18,7 +18,7 @@
     turnRateDeg: 15,        // Kristian: about 12 s for a thruster half round
     pitchRate: 0.25,        // guess: neutral to full pitch in 4 s
     asternFactor: 58 / 62,  // brochure from when she was Silex: 62 t ahead, 58 t astern (thrusters turned)
-    reversePitch: 0.5,      // guess: thrust with pitch astern against pitch ahead. Sources for nozzles say one third to two thirds
+    reversePitch: 0.5,      // Kristian: about half of the thrust ahead (sources for nozzles say one third to three quarters)
     bowT: 3.4, bowX: 12, bowDepth: 1.7, // 220 kW from sheet, 0.15 N per W from a published formula
     gm: 1.8, kg: 4.0,       // guess
     windFront: 90, windSide: 220, windSideX: 1.5, windHeight: 4.5, // guess from photos
