@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tow wire test bench</title>
+<meta name="claude:search" content="A small simulator for testing a 52 mm steel tow wire under water. Set wire length, steady pull, how far and how fast the end moves, and see the wire hang and move beside a live graph of the pull, compared with what the plain hanging curve would give. Test bench for a towing simulator, an interactive catenary and snap load demonstration. Not a towing calculation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f5f6f3;--ink:#1a2740;--soft:#55617a;--line:#c9cfd6;--red:#c8202a;--sea:#d5e4e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:26px max(4vw,16px) 48px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 2px}p{margin:0;max-width:75ch}.soft{color:var(--soft)}
+canvas{display:block;width:100%}
+#ans{font-size:clamp(20px,2.4vw,27px);line-height:1.35;margin:20px 0 22px;max-width:50ch;min-height:4.05em}#ans b{color:var(--red);font-variant-numeric:tabular-nums}
+.g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:28px clamp(24px,3.5vw,52px)}
+label{display:block;color:var(--soft);font-size:15px}output{float:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:38px;margin:0;accent-color:var(--ink);cursor:pointer}
+button{font:600 16px/1.1 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:5px;min-height:44px;padding:0 13px;cursor:pointer}button:hover{background:#e6eaee}button[aria-pressed=true]{background:var(--ink);color:#fff}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}:focus-visible{outline:3px solid #e0a000;outline-offset:2px}
+#side{height:250px;margin:6px 0 22px}#pull{height:300px;margin-top:6px}
+#note{margin-top:28px;border:2px solid var(--ink);padding:12px 16px}#note p{max-width:none}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}td,th{text-align:left;padding:5px 18px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.sc{overflow-x:auto}
+@media(max-width:860px){.g{grid-template-columns:minmax(0,1fr)}#side{height:200px}#pull{height:250px}}
+</style>
+</head>
+<body><main>
+<h1>Tow wire test bench</h1>
+<p class="soft">One 52 mm wire under water. The far end is held still, and the tug's end is moved forwards and back as waves would. Test bench 1 for the Towing Simulator.</p>
+<p id="ans" aria-live="off"></p>
+<div class="g">
+  <div>
+    <div class="r" id="pre" role="group" aria-label="Ready-made tests"></div>
+    <label for="L">Wire out <output id="oL"></output></label><input type="range" id="L" min="200" max="1000" step="25" value="600">
+    <label for="H">Steady pull <output id="oH"></output></label><input type="range" id="H" min="10" max="60" step="1" value="30">
+    <label for="A">Tug moves forwards and back <output id="oA"></output></label><input type="range" id="A" min="0" max="4" step="0.1" value="1">
+    <label for="T">Time for one movement <output id="oT"></output></label><input type="range" id="T" min="5" max="60" step="1" value="8">
+    <label for="E">Wire stiffness (uncertain) <output id="oE"></output></label><input type="range" id="E" min="110" max="150" step="5" value="130">
+    <div class="r" style="margin-top:14px"><button id="D" aria-pressed="true">Water holds the wire</button><button id="go" aria-pressed="false">Pause</button></div>
+  </div>
+  <div>
+    <h2>The wire from the side</h2><p class="soft">Depth is drawn much larger than length. Dashed: where the plain hanging curve says it should be right now.</p>
+    <canvas id="side" role="img" aria-label="The wire hanging under water, moving"></canvas>
+    <h2>Pull at the tug</h2><p class="soft">Red: the moving wire. Dashed: what the plain hanging curve says.</p>
+    <canvas id="pull" role="img" aria-label="Pull in the wire over the last 40 seconds"></canvas>
+  </div>
+</div>
+<details><summary>What is checked, and what is not</summary><div class="sc"><table id="tb"></table></div></details>
+<div id="note"><p><b>For testing our physics only. Not a towing calculation.</b> The ends move in a perfectly regular way, both lie at the surface, and the chain bridle, the vessels and the winch are not here yet. Wire stiffness is an estimate until we have the certificate.</p></div>
+</main>
+<script src="physics_core.js"></script>
+<script src="wire.js"></script>
+</body></html>

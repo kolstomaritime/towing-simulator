@@ -2,20 +2,16 @@
 
 A Windows program for towing with VB Florø: free play, "what if" and training.
 
-**Status:** started 24 December 2026. The 3D model of the tug is in place. No physics yet.
+**Status:** 24 December 2026. The 3D model of the tug and test bench 1 (the tow wire) are in place.
 
 ## In this repository
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
 - `app/tug.js` – the tug, built from numbers. The top of the file says what is measured, read from photos and guessed
 - `app/view.js` – the viewer
+- `lab/index.html` – test bench 1: the tow wire (open in a browser)
+- `lab/physics_core.js` – sea and wire physics. Run `node lab/known_answers.js` after every change
+- `docs/PLAN.md` – the plan
 - `app/three.js` – the 3D library (three.js, MIT licence)
-
-## Plan
-1. The tug in 3D
-2. Forces: thrusters, hull, wire and bridle, tow, waves, wind
-3. Free play, as a Windows program with updates from this repository
-4. "What if": the same tow twice, with one thing changed
-5. Training: set tasks with a review afterwards
 
 ## Rules
 - This repository is public. No photos, drawings, certificates or details of real tows in it.

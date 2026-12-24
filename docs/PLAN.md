@@ -1,0 +1,39 @@
+# Plan for the Towing Simulator
+
+Agreed 24 December 2026. Three uses: training new officers, trying out "what if", and fun.
+
+## Three ways to run the tug
+1. **Free:** no wire. Run her, hold position, approach a vessel, lie close, back away.
+2. **Connecting:** line passed, bridle picked up, wire streamed.
+3. **Connected:** towing.
+
+The tug must behave the same way in all three. The wire is something that can be connected, never a part of the tug.
+
+## Test benches first
+Small simulators that test one thing each. When something is wrong in the big one, they show where.
+
+| Bench | Tests | Pass mark |
+|---|---|---|
+| 1. Wire (done, `lab/`) | Hang, stretch, water holding the wire, slack and snatch | `known_answers.js` passes |
+| 2. Tug alone | Floats, rolls, runs, stops, turns on the spot, steps sideways, heels when pulled sideways | Speed and bollard pull as the spec sheet, mirror test, heeling against the IMO formulas. Kristian's judgement |
+| 3. Approach | Suction and pressure close to another hull, wash, lee | Forces grow with speed squared and shrink with distance, right direction along the hull, against published tests. Kristian's judgement |
+| 4. Tow alone | Barge resistance and sheering, with and without skegs | Longer wire gives less sheer, skegs nearly remove it |
+
+A known accident as an extra check: a conventional tug was pulled over about 10 seconds after the bridle came tight at 4.6 knots (MAIB report 17/2024). The physics must be able to produce that kind of speed, with that kind of tug.
+
+## The world
+| Step | Result | Pass mark |
+|---|---|---|
+| 1. Base | Windows program, offline, updates from this repository | Same start gives the same result. Speed measured on Kristian's laptop |
+| 2. Sea | Wind sea and swell, daylight and overcast | Seen water and calculated water agree, also at 800 m |
+| 3. **Free running** | Bench 2 and 3 put into the world: run VB Florø and approach a drifting barge | A new officer can be shown an approach from start to finish |
+| 4. Connecting | Wire, pins, roller, two chain legs | Can be connected and let go without the motion jumping |
+| 5. Towing | The whole tow | Pull equals resistance. More wire, softer jerks. Sheering comes by itself |
+| 6. Looks | Wash, foam, spray, wear | Compared with photos |
+| 7. Training | Situations with aim, start and review | Tried with a real new officer |
+
+## Needed from on board
+Stability book. Wire and chain certificates. Roll period (10 rolls, divided by 10). Positions and heights on the aft deck. What the draught is measured to. Thruster turning time, and how the controls are laid out on the bridge.
+
+## Limits
+Not approved training, not a towing calculation, not a stability assessment. No certificates, drawings, photos or real tow details in this repository.
