@@ -61,10 +61,13 @@
     gx = gx / W; gy = gy / W; uy /= W; vy /= W; uxx /= W; vxx /= W; out.u = gx; out.v = gy; out.r = sx / sxx; const ax = s.u - gx, ay = s.v - gy;
     out.X -= a11 * ax * uxx + a22 * ay * vxx; out.Z -= a11 * ax * uy + a22 * ay * vy; // slope of the flow
     if (mem.g && dt > 0) { const f = Math.min(1, dt / .5); mem.a[0] += ((gx - mem.g[0]) / dt - mem.a[0]) * f; mem.a[1] += ((gy - mem.g[1]) / dt - mem.a[1]) * f; } else mem.a = [0, 0]; mem.g = [gx, gy]; out.X += a11 * mem.a[0]; out.Z += a22 * mem.a[1];
-    let turn = out.N - (k.mz - k.mx) * (ax * ay - s.u * s.v); const all = out.Z;
+    let turn = out.N - (k.mz - k.mx) * (ax * ay - s.u * s.v), all = out.Z;
     /* The sudden turn near the stem. MARIN's calculation for the Fairplay 22 report and old tank tests turn the tug's bow IN there, ours turns it out. Off unless mem.flip.
        Size and place from MARIN (775 kNm at 6 knots, 30 m between centrelines, 225 m ship), moved to this ship by length: our own fitting, uncertain */
     if (mem.flip && par > 0) { const lx = (s.X - q.X) * F.c + (s.Z - q.Z) * F.s, ly = -(s.X - q.X) * F.s + (s.Z - q.Z) * F.c, st = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, b = st(lx, 48, 62) * (1 - st(lx, 80, 96)) * par, want = -775e3 * Math.sign(ly) * Math.sign(rel) * (ax / 3.087) ** 2 * (30 / Math.max(18, Math.abs(ly))) ** 1.4, more = b * (want - turn); out.N += more; turn += more; }
+    /* The suck at her quarter. Kristian (24 December 2026): the whole tug is drawn in there. This calculation has no propeller and no wake, and pushes the tug's after end out.
+       mem.aft 1 and 2 add a pull on the after end, of two sizes. Not from a source: they are there so that he can feel which one is right. 0 is the plain calculation */
+    if (mem.aft && par > 0 && out.gap < 90) { const lx = (s.X - q.X) * F.c + (s.Z - q.Z) * F.s, ly = -(s.X - q.X) * F.s + (s.Z - q.Z) * F.c, st = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sg = Math.sign(rel), E = -Math.sign(ly) * sg * par * st(-lx, 30, 52) * (1 - st(-lx, 92, 110)) * (mem.aft > 1 ? 5.2 : 3.3) * .5 * RHO * ax * ax * L * 4.6 * wallC(out.gap, depth), M = -.33 * L * sg * E; out.Z += E; out.N += M; all += E; turn += M; }
  out.turn = turn; out.side = all; out.bow = all / 2 + turn / (L * .7); out.stern = all / 2 - turn / (L * .7); return out; }
   const S = { make, solve, field, look, onTug, wallC, panel, exact: (p, x, y, z) => { exact(p, x, y, z); return Array.from(o); }, DEPTHS, NX, NY, DX, X0, beamAt, FORM };
   if (typeof module !== 'undefined') module.exports = S; else window.WATER = S;
