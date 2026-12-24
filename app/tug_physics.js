@@ -14,10 +14,11 @@
     sideDrag: 0.9,          // guess, books give 0.8-1.1
     bollardT: 63,           // sheet, continuous
     topKn: 12,              // sheet
-    thrX: -12.35, thrZ: 2.45, thrDepth: 3.35, propD: 2.4, // guess
+    thrX: -12.35, thrZ: 2.45, thrDepth: 3.35, propD: 2.5, // positions guess; 250 cm read from the type name TCN 92/68-250
     turnRateDeg: 18,        // guess: thruster half round in 10 s
-    thrustLagS: 2,          // guess
-    asternFactor: 0.95,     // guess: wash against the hull when pulling astern
+    pitchRate: 0.25,        // guess: neutral to full pitch in 4 s
+    asternFactor: 58 / 62,  // brochure from when she was Silex: 62 t ahead, 58 t astern (thrusters turned)
+    reversePitch: 0.5,      // guess: thrust with pitch astern against pitch ahead. Sources for nozzles say one third to two thirds
     bowT: 3.4, bowX: 12, bowDepth: 1.7, // 220 kW from sheet, 0.15 N per W from a published formula
     gm: 1.8, kg: 4.0,       // guess
     windFront: 90, windSide: 220, windSideX: 1.5, windHeight: 4.5, // guess from photos
@@ -39,15 +40,16 @@
   const gz = (k, q) => k.p.gm * Math.sin(q) * Math.max(-.5, 1 - (q / (70 * D)) ** 2);
   const resist = (k, u) => -(k.a * u * Math.abs(u) + k.b * u * Math.abs(u) ** 5) * (u < 0 ? 1.3 : 1);
 
-  /* controls: {port:{a,f}, stbd:{a,f}, bow}. a = direction she is pushed (0 ahead, 90 deg to starboard), f = 0..1, bow = -1..1 (+ pushes bow to starboard)
+  /* controls: {port:{a,f}, stbd:{a,f}, bow}. a = where the handle points: that way she is pushed with pitch ahead (0 ahead, 90 deg to starboard).
+     f = pitch, 1 full ahead, 0 neutral (handle straight up), -1 full astern. bow = -1..1 (+ pushes bow to starboard)
      env: {wind m/s, windFrom, current m/s, currentTo} in radians on the water. pull: {n, dir, x, y} newtons, body direction, where it holds the tug */
   function step(s, k, c, env, dt, pull) {
     const { p } = k, F = [0, 0, 0, 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
     const cm = [c.port, c.stbd], T = [];
-    s.thr.forEach((q, i) => { const w = wrap(cm[i].a - q.a), mxr = p.turnRateDeg * D * dt; q.a = wrap(q.a + Math.max(-mxr, Math.min(mxr, w))); q.f += (cm[i].f - q.f) * (1 - Math.exp(-dt / p.thrustLagS)); });
-    s.thr.forEach((q, i) => { const z = i ? p.thrZ : -p.thrZ, cx = Math.cos(q.a), sz = Math.sin(q.a), va = ((s.u - s.r * z) * cx + (s.v + s.r * p.thrX) * sz) / KN; let f = k.full / 2 * q.f * table(FADE, va) * (cx < 0 ? 1 - (1 - p.asternFactor) * -cx : 1);
-      const o = s.thr[1 - i]; if (o.f > .03) { // the other one's wash hits this one
-        const zo = i ? -p.thrZ : p.thrZ, dx = 0, dz = z - zo, off = Math.abs(wrap(Math.atan2(dz, dx) - (o.a + Math.PI))) / D, t0 = 1 - .8 ** ((Math.abs(dz) / p.propD) ** (2 / 3)); f *= 1 - (1 - (t0 + (1 - t0) * off ** 3 / (130 / t0 ** 3 + off ** 3))) * Math.min(1, o.f * 1.2); }
+    s.thr.forEach((q, i) => { const w = wrap(cm[i].a - q.a), mxr = p.turnRateDeg * D * dt; q.a = wrap(q.a + Math.max(-mxr, Math.min(mxr, w))); const pr = p.pitchRate * dt; q.f += Math.max(-pr, Math.min(pr, cm[i].f - q.f)); });
+    s.thr.forEach((q, i) => { const z = i ? p.thrZ : -p.thrZ, back = q.f < 0 ? -1 : 1, cx = Math.cos(q.a) * back, sz = Math.sin(q.a) * back, va = ((s.u - s.r * z) * cx + (s.v + s.r * p.thrX) * sz) / KN; let f = k.full / 2 * Math.abs(q.f) * (back < 0 ? p.reversePitch : 1) * table(FADE, va) * (cx < 0 ? 1 - (1 - p.asternFactor) * -cx : 1);
+      const o = s.thr[1 - i], of = Math.abs(o.f); if (of > .03) { // the other one's wash hits this one
+        const zo = i ? -p.thrZ : p.thrZ, dx = 0, dz = z - zo, off = Math.abs(wrap(Math.atan2(dz, dx) - (o.a + (o.f < 0 ? 0 : Math.PI)))) / D, t0 = 1 - .8 ** ((Math.abs(dz) / p.propD) ** (2 / 3)); f *= 1 - (1 - (t0 + (1 - t0) * off ** 3 / (130 / t0 ** 3 + off ** 3))) * Math.min(1, of * 1.2); }
       T[i] = f; add(f * cx, f * sz, p.thrX, z, -p.thrDepth);
       // a working thruster swallows water and gives it its own direction: it resists being moved sideways, like a fin at the stern
       const A = Math.PI * p.propD ** 2 / 4, vn = -(s.u - s.r * z) * sz + (s.v + s.r * p.thrX) * cx, along = Math.max(0, va * KN), w = .5 * (along + Math.sqrt(along * along + 2 * f / (RHO * A))), g = -RHO * A * w * vn; add(-g * sz, g * cx, p.thrX, z, -p.thrDepth); });
@@ -72,6 +74,7 @@
   const SET = {
     stop: () => ({ port: { a: 0, f: 0 }, stbd: { a: 0, f: 0 }, bow: 0 }),
     ahead: f => ({ port: { a: 0, f }, stbd: { a: 0, f }, bow: 0 }),
+    asternPitch: f => ({ port: { a: 0, f: -f }, stbd: { a: 0, f: -f }, bow: 0 }),
     // the thrusters turn round opposite ways, so that the side push cancels on the way
     astern: f => ({ port: { a: -Math.PI + 1e-3, f }, stbd: { a: Math.PI - 1e-3, f }, bow: 0 }),
     spin: (dir, f) => dir > 0 ? { port: { a: -45 * D, f }, stbd: { a: -135 * D, f }, bow: 1 } : { port: { a: 135 * D, f }, stbd: { a: 45 * D, f }, bow: -1 },

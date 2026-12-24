@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tug test bench</title>
-<meta name="claude:search" content="Drive the tug VB Florø alone in calm water, seen in 3D. Two round sticks aim the stern thrusters and a slider works the bow thruster. Try sidestepping, turning on the spot, stopping, coming in stern first to a barge, wind, current and a sideways pull that heels her. Shows trials against the spec sheet. Ship handling simulator, ASD tug, test bench for a towing simulator.">
+<meta name="claude:search" content="Drive the tug VB Florø alone in calm water, seen in 3D. Two handles turn the stern thrusters and set their pitch ahead or astern and a slider works the bow thruster. Try sidestepping, turning on the spot, stopping, coming in stern first to a barge, wind, current and a sideways pull that heels her. Shows trials against the spec sheet. Ship handling simulator, ASD tug, test bench for a towing simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 :root{color-scheme:light;--bg:#f5f6f3;--ink:#1a2740;--soft:#55617a;--line:#c9cfd6;--red:#c8202a}
@@ -30,10 +30,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 <div id="cam" class="r" role="group" aria-label="Where to look from"></div></div>
 <main>
 <div class="g">
-  <div><h2>Sticks</h2><div id="st"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster stick. Arrow keys: left and right turn it, up and down change power"></canvas>Port</figure><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster stick. Arrow keys: left and right turn it, up and down change power"></canvas>Starboard</figure></div>
+  <div><h2>Handles</h2><div id="st"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Port, <span id="l0"></span></figure><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Starboard, <span id="l1"></span></figure></div>
   <label for="bow">Bow thruster <output id="obow"></output></label><input type="range" id="bow" min="-1" max="1" step="0.05" value="0">
-  <div class="r"><button id="both" aria-pressed="true">Move both together</button></div>
-  <p class="soft">Pull a stick the way you want her pushed. Red shows where the thruster really is: it needs time to turn.</p></div>
+  <div class="r" id="both" role="group" aria-label="How the handles follow each other"></div>
+  <p class="soft">Drag the dark ring to turn the handle. Drag the knob along it for pitch: forward for ahead, back for astern, middle is neutral. Red shows where the thruster and pitch really are.</p></div>
   <div><h2>Let her do it herself</h2><div class="r" id="set"></div><label for="pw">Power for these <output id="opw"></output></label><input type="range" id="pw" min="0.1" max="1" step="0.05" value="0.6">
   <div class="r" style="margin-top:8px"><button id="again">Start again</button><button id="go" aria-pressed="false">Pause</button><button id="bg" aria-pressed="true">Barge astern</button></div>
   <p class="soft">The barge is only there to judge distance. It lies still, and there is no suction or contact yet.</p></div>
