@@ -53,7 +53,7 @@
   // can she take the line? The bow must be close to the place on the ship, and not move much against her
   function reach(w, t) { const [AX, AZ] = pose(w.q)(t.at, half(t.at) * SIDE), [CX, CZ] = pose(t.s)(BOWX, 0), a = B.speedAt(t.s, BOWX, 0), b = B.speedAt(w.q, t.at, half(t.at)); return { d: Math.hypot(AX - CX, AZ - CZ), rel: Math.hypot(a[0] - b[0], a[1] - b[1]) }; }
   const canTake = (w, t) => { const r = reach(w, t); return !t.line && !t.away && r.d < 16 && r.rel < .6; }, take = t => { t.line = { free: 25 }; };
-  const depthAt = (w, x, z) => { const d = Math.max(0, w.shore(x, z).v); return { land: d, depth: d < 5 ? 11 : 11 + Math.max(0, d - 25) * .22 }; };
+  const depthAt = (w, x, z) => { if (w.deep) return { land: 999, depth: w.deep }; const d = Math.max(0, w.shore(x, z).v); return { land: d, depth: d < 5 ? 11 : 11 + Math.max(0, d - 25) * .22 }; };
   /* A helmsman for a tug, using only two handles and the bow thruster. g: where to be {X, Z, h, vx, vz: how fast that place moves over ground, r}. F: newtons ahead when he pushes or pulls, otherwise he keeps the place */
   function steer(t, g, F, dt) { const s = t.s, M = t.mem, t0 = 9810, [ex, ez] = B.turn(g.X - s.X, g.Z - s.Z, -s.h), v = B.turn(g.vx, g.vz, -s.h), fast = cl((v[0] - .7) / .8, 0, 1); let want = g.h; if (fast) { M.side = lim((M.side || 0) + ez * dt * .0012 * fast, .12); want += fast * lim((lim(.045 * ez, .6) + (v[1] - s.v) * .5) / Math.max(1, v[0]) + M.side, 14 * D); } else M.side = 0;
     const eh = wrap(want - s.h), dz = lim(.06 * ez, .5) + v[1] - s.v, er = lim(.07 * eh, .035) + g.r - s.r; M.iz = lim(M.iz + dz * dt * .4 * t0 * (1 - fast), 12 * t0) * (1 - fast * dt); M.ih = lim(M.ih + er * dt * 60 * t0, 110 * t0);

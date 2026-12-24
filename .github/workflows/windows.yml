@@ -21,7 +21,7 @@ jobs:
       - name: Checks of the physics, controller and updates
         run: |
           set -e
-          for t in lab/known_answers lab/tug_answers lab/approach_answers lab/approach_helmsman lab/gamepad_answers lab/tow_answers lab/water_answers lab/harbour_answers shell/update_test; do echo "== $t"; node $t.js; done
+          for t in lab/known_answers lab/tug_answers lab/approach_answers lab/approach_helmsman lab/gamepad_answers lab/tow_answers lab/water_answers lab/harbour_answers lab/drill_answers shell/update_test; do echo "== $t"; node $t.js; done
       - name: The update file matches the program
         run: node tools/pack.js && node -e "const u=JSON.parse(require('fs').readFileSync('updates/latest.json')),v=JSON.parse(require('fs').readFileSync('app/version.json'));if(u.version!==v.version)process.exit(1)"
       - name: Build
