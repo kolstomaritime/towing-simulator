@@ -66,9 +66,9 @@
     b.cyl(yellow, .24, .04, m(3.4), .71, 0, 0, 0, 0, 20);                            // shark jaw, lowered flush with the deck (confirmed by the owner)
     for (const z of [-2.55, 2.55]) b.box(green, 8.1, .03, .12, m(8.4), .69, z); for (const x of [6.7, 9.2, 11.5]) b.box(green, .12, .03, 7.1, m(x), .69, 0);
     b.box(yellow, .9, .7, .8, m(6.6), 1.0, -4.55);
-    // house on the main deck, open aft: door, the yellow port the tow wire comes out of
-    b.wedge(cream, .62, [m(13.4), m(16.5), 4.35], 3.52, [m(13.4), m(16.5), 4.35]); b.box(cream, 1.2, .16, 9.6, m(13.5), 3.5, 0).box(white, .07, 1.95, 2.9, m(13.36), 1.75, -1.9).box(dark, .1, .05, 2.9, m(13.33), 1.75, -1.9);
-    b.box(yellow, .1, 1.15, 1.55, m(13.35), 2.45, .75).box(black, .12, .8, 1.15, m(13.33), 2.45, .75); b.box(dark, .1, 1.9, .9, m(13.35), 1.65, 2.9).cyl(steel, .5, 1.0, m(12.7), 1.25, 3.2, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 2.7, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 3.7, Math.PI / 2);
+    // house on the main deck: door, and the yellow port the tow wire comes out of (on the centreline, confirmed by the owner)
+    b.wedge(cream, .62, [m(13.4), m(16.5), 4.35], 3.52, [m(13.4), m(16.5), 4.35]); b.box(cream, 1.2, .16, 9.6, m(13.5), 3.5, 0).box(white, .07, 1.95, 2.9, m(13.36), 1.75, -2.45).box(dark, .1, .05, 2.9, m(13.33), 1.75, -2.45);
+    b.box(yellow, .1, 1.15, 1.55, m(13.35), 2.45, 0).box(black, .12, .8, 1.15, m(13.33), 2.45, 0); b.box(dark, .1, 1.9, .9, m(13.35), 1.65, 2.9).cyl(steel, .5, 1.0, m(12.7), 1.25, 3.2, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 2.7, Math.PI / 2).cyl(black, .62, .08, m(12.7), 1.25, 3.7, Math.PI / 2);
     // fenders: heavy tube round the bow, blocks under it, strakes and slanting bars along the sides
     for (const s of [1, -1]) { const E = (d, y, o) => [m(place(d, y)) + (d > 34.6 ? o : 0), y, s * (half(d, y) + o)], along = (a, c, y, o) => Array.from({ length: 22 }, (_, i) => { const d = a + (c - a) * i / 21; return E(d, typeof y === 'function' ? y(d) : y, o); });
       b.tube(black, along(21.6, L, d => 4.1 + .32 * (d - 21.6) / 13.5, .2), .3, 10); b.tube(black, along(28.5, L, 3.55, .16), .38, 8); b.tube(black, along(31, L, 2.95, .12), .32, 8);
@@ -114,7 +114,7 @@
     name(['VB FLORØ'], .62, 26.9, 4.88); name(['VB FLORØ', 'FLORØ'], .38, 3.5, 1.1);
     const radar = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), blue); radar.position.set(m(23), 12.15, 0); g.add(radar); g.userData.radar = radar;
     /* where things act, for the simulator: metres in this model's own axes */
-    g.userData.points = { wirePort: V(m(13.3), 2.45, .75), roller: V(m(.42), 1.0, 0), pins: V(m(2.2), 1.3, 0), sharkJaw: V(m(3.4), .7, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
+    g.userData.points = { wirePort: V(m(13.3), 2.45, 0), roller: V(m(.42), 1.0, 0), pins: V(m(2.2), 1.3, 0), sharkJaw: V(m(3.4), .7, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
     return g;
   };
 })();
