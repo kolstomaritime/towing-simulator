@@ -43,25 +43,27 @@
   /* controls: {port:{a,f}, stbd:{a,f}, bow}. a = where the handle points: that way she is pushed with pitch ahead (0 ahead, 90 deg to starboard).
      f = pitch, 1 full ahead, 0 neutral (handle straight up), -1 full astern. bow = -1..1 (+ pushes bow to starboard)
      env: {wind m/s, windFrom, current m/s, currentTo} in radians on the water. pull: one or a list of {n, dir, x, z, y}: newtons, body direction, where it acts on the tug */
+  const STILL = { u: 0, v: 0, r: 0, X: 0, Z: 0, N: 0 };
   function step(s, k, c, env, dt, pull) {
-    const { p } = k, F = [0, 0, 0, 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
+    const w0 = s.flow || STILL, wu = s.u - w0.u, wv = s.v - w0.v, wr = s.r - w0.r; // her movement through the water, when a ship close by moves the water (app/water.js)
+    const { p } = k, F = [w0.X, w0.Z, w0.N, 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
     const cm = [c.port, c.stbd], T = [];
     s.thr.forEach((q, i) => { const w = wrap(cm[i].a - q.a), mxr = p.turnRateDeg * D * dt; q.a = wrap(q.a + Math.max(-mxr, Math.min(mxr, w))); const pr = p.pitchRate * dt; q.f += Math.max(-pr, Math.min(pr, cm[i].f - q.f)); });
-    s.thr.forEach((q, i) => { const z = i ? p.thrZ : -p.thrZ, back = q.f < 0 ? -1 : 1, cx = Math.cos(q.a) * back, sz = Math.sin(q.a) * back, va = ((s.u - s.r * z) * cx + (s.v + s.r * p.thrX) * sz) / KN; let f = k.full / 2 * Math.abs(q.f) * (back < 0 ? p.reversePitch : 1) * table(FADE, va) * (cx < 0 ? 1 - (1 - p.asternFactor) * -cx : 1);
+    s.thr.forEach((q, i) => { const z = i ? p.thrZ : -p.thrZ, back = q.f < 0 ? -1 : 1, cx = Math.cos(q.a) * back, sz = Math.sin(q.a) * back, va = ((wu - wr * z) * cx + (wv + wr * p.thrX) * sz) / KN; let f = k.full / 2 * Math.abs(q.f) * (back < 0 ? p.reversePitch : 1) * table(FADE, va) * (cx < 0 ? 1 - (1 - p.asternFactor) * -cx : 1);
       const o = s.thr[1 - i], of = Math.abs(o.f); if (of > .03) { // the other one's wash hits this one
         const zo = i ? -p.thrZ : p.thrZ, dx = 0, dz = z - zo, off = Math.abs(wrap(Math.atan2(dz, dx) - (o.a + (o.f < 0 ? 0 : Math.PI)))) / D, t0 = 1 - .8 ** ((Math.abs(dz) / p.propD) ** (2 / 3)); f *= 1 - (1 - (t0 + (1 - t0) * off ** 3 / (130 / t0 ** 3 + off ** 3))) * Math.min(1, of * 1.2); }
       T[i] = f; add(f * cx, f * sz, p.thrX, z, -p.thrDepth);
       // a working thruster swallows water and gives it its own direction: it resists being moved sideways, like a fin at the stern
-      const A = Math.PI * p.propD ** 2 / 4, vn = -(s.u - s.r * z) * sz + (s.v + s.r * p.thrX) * cx, along = Math.max(0, va * KN), w = .5 * (along + Math.sqrt(along * along + 2 * f / (RHO * A))), g = -RHO * A * w * vn; add(-g * sz, g * cx, p.thrX, z, -p.thrDepth); });
-    s.bow += (c.bow - s.bow) * (1 - Math.exp(-dt / 1.5)); const fb = p.bowT * 1000 * G * s.bow * Math.max(.15, 1 - .13 * Math.abs(s.u) / KN); add(0, fb, p.bowX, 0, -p.bowDepth);
-    F[0] += resist(k, s.u);
-    const n = 20, dx = k.L / n; let side = 0; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - k.L / 2, q = s.v + x * s.r, f = -.5 * RHO * p.sideDraught * p.sideDrag * q * Math.abs(q) * dx; side += f; F[1] += f; F[2] += x * f; }
-    const au = Math.abs(s.u), lift = -.5 * RHO * k.L * p.sideDraught * .55 * au * s.v; F[1] += lift; F[2] += lift * (s.u >= 0 ? -5 : 5) - .5 * RHO * p.sideDraught * k.L ** 3 * .055 * au * s.r; // hull and skeg steady her when moving
+      const A = Math.PI * p.propD ** 2 / 4, vn = -(wu - wr * z) * sz + (wv + wr * p.thrX) * cx, along = Math.max(0, va * KN), w = .5 * (along + Math.sqrt(along * along + 2 * f / (RHO * A))), g = -RHO * A * w * vn; add(-g * sz, g * cx, p.thrX, z, -p.thrDepth); });
+    s.bow += (c.bow - s.bow) * (1 - Math.exp(-dt / 1.5)); const fb = p.bowT * 1000 * G * s.bow * Math.max(.15, 1 - .13 * Math.abs(wu) / KN); add(0, fb, p.bowX, 0, -p.bowDepth);
+    F[0] += resist(k, wu);
+    const n = 20, dx = k.L / n; let side = 0; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - k.L / 2, q = wv + x * wr, f = -.5 * RHO * p.sideDraught * p.sideDrag * q * Math.abs(q) * dx; side += f; F[1] += f; F[2] += x * f; }
+    const au = Math.abs(wu), lift = -.5 * RHO * k.L * p.sideDraught * .55 * au * wv; F[1] += lift; F[2] += lift * (wu >= 0 ? -5 : 5) - .5 * RHO * p.sideDraught * k.L ** 3 * .055 * au * wr; // hull and skeg steady her when moving
     F[3] += (side + lift) * (k.below - .5 * p.sideDraught);
     // wind over the deck: true wind minus her own movement (over ground, so the current counts)
     if (env.wind > 0) { const W = env.windFrom + Math.PI, gx = s.u + env.current * Math.cos(env.currentTo - s.h), gz_ = s.v + env.current * Math.sin(env.currentTo - s.h), ax = env.wind * Math.cos(W - s.h) - gx, az = env.wind * Math.sin(W - s.h) - gz_, q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .65 * p.windFront, q * az * .9 * p.windSide, p.windSideX, 0, p.windHeight); }
     for (const q of pull ? [].concat(pull) : []) if (q.n > 0) add(q.n * Math.cos(q.dir), q.n * Math.sin(q.dir), q.x, q.z || 0, q.y);
-    const du = (F[0] + (k.m + k.mz) * s.v * s.r) / (k.m + k.mx), dv = (F[1] - (k.m + k.mx) * s.u * s.r) / (k.m + k.mz), dr = (F[2] - (k.mz - k.mx) * s.u * s.v) / (k.Iz + k.Jz);
+    const du = (F[0] + (k.m + k.mz) * s.v * s.r) / (k.m + k.mx), dv = (F[1] - (k.m + k.mx) * s.u * s.r) / (k.m + k.mz), dr = (F[2] - (k.mz - k.mx) * wu * wv) / (k.Iz + k.Jz);
     s.u += du * dt; s.v += dv * dt; s.r += dr * dt;
     s.hr += (F[3] - k.m * G * gz(k, s.heel) - k.Br * s.hr) / k.Ir * dt; s.heel += s.hr * dt;
     if (Math.abs(s.heel) > 75 * D) { s.heel = Math.sign(s.heel) * 75 * D; s.hr = 0; }

@@ -15,6 +15,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `app/gamepad.js` – game controller as the two handles. Run `node lab/gamepad_answers.js` after every change
 - `lab/approach.html` – test bench 3: come in stern first to a drifting barge and take her bridle. `app/barge_physics.js` is the barge, wash, lee and contact. Run `node lab/approach_answers.js` and `node lab/approach_helmsman.js` after every change
 - `lab/tow.html` – test bench 4: the barge under tow. `app/tow_physics.js` is the wire in 3D, the bridle and the tow. Run `node lab/tow_answers.js` after every change
+- `app/water.js` – the water a moving ship pushes and sucks, and what it does to a tug. `app/water_view.js` draws it. Run `node lab/water_answers.js` after every change
 - `lab/harbour.html` – test bench 5: a container feeder in and out of Larvik with one or two tugs. `app/ship_physics.js` is the ship, the harbour, the tugs that follow orders and the pilot. `app/larvik.js` is the harbour, traced from Kartverket's map (© Kartverket, CC BY 4.0). Run `node lab/harbour_answers.js` after every change
 - `docs/PLAN.md` – the plan
 - `app/three.js` – the 3D library (three.js, MIT licence)

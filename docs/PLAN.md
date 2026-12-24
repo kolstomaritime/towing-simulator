@@ -35,6 +35,10 @@ Small simulators that test one thing each. When something is wrong in the big on
 - *Guessed, to ask about:* which way she is swung, where the tugs meet her and with which line, how long lines, how fast she comes in, typical orders, engine and rudder response, how much wash takes from a pull.
 - *Missing:* pressure and suction along the hull, underway with tugs alongside at speed, current from the river, waves, mooring lines, a second player.
 
+**How the job is really done (Kristian, 24 December 2026), now in bench 5:** tugs make fast at 4 to 7 knots, normally before the breakwater, but she can go in and stop if needed. She is turned to port and goes stern first in at an angle. The tugs lie in push/pull with the line tight in to the hull and act as thrusters. Everything except towing is worked over the bow, and line length varies. Orders depend on the pilot: often the clock, with her bow at 12 and stern at 6, and power in tonnes. She has a large Becker rudder and steers well with some speed on. *Not made yet:* the stern tug that keeps out and drags her astern, and going in and stopping before making fast.
+
+**Push and suck (24 December 2026):** asked for by Kristian, because new officers cannot see it. Calculated live from about 600 panels on the hull, shown in colour, and felt by the tug. Research: "Ship hydrodynamics close to a tug". Checked against a full calculation of both hulls (typical miss 4 kN and 80 kNm) and tank tests by Fonfach (1.6 t against 1.4 t at 9.5 m, but 3.9 t against 7.4 t at 1 m). *Disputed:* the sudden turn near the stem. It is a choice in the menu, off at first. *Weak:* closer than 1 m, by the propeller, very little water under her. A sensible lesson: guess, drive without colour, see it with colour, drive again without.
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

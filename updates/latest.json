@@ -1,5 +1,5 @@
 {
- "version": "0.2.0",
- "sha256": "262adde219d50d3e66a956325f1728dd0fb0021ed5420d03df92a0aa0c2b61d1",
- "notes": "Larvik with a 161 m container feeder: one or two tugs, a pilot who gives orders, arrival, berthing and leaving."
+ "version": "0.3.0",
+ "sha256": "68031bf5dcd7fcafadc12af7670e4f6f2cdc612cf19df8d23fb7d57a7e0422ec",
+ "notes": "Push and suck shown in colour and felt by your tug. Make fast at 4 to 7 knots, turn to port, stern first in. Orders in tonnes and by the clock."
 }
