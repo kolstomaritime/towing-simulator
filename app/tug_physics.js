@@ -15,7 +15,7 @@
     bollardT: 63,           // sheet, continuous
     topKn: 12,              // sheet
     thrX: -12.35, thrZ: 2.45, thrDepth: 3.35, propD: 2.5, // positions guess; 250 cm read from the type name TCN 92/68-250
-    turnRateDeg: 18,        // guess: thruster half round in 10 s
+    turnRateDeg: 15,        // Kristian: about 12 s for a thruster half round
     pitchRate: 0.25,        // guess: neutral to full pitch in 4 s
     asternFactor: 58 / 62,  // brochure from when she was Silex: 62 t ahead, 58 t astern (thrusters turned)
     reversePitch: 0.5,      // guess: thrust with pitch astern against pitch ahead. Sources for nozzles say one third to two thirds
