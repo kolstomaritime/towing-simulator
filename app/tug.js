@@ -34,7 +34,9 @@
       tube: (mt, pts, r, n = 6) => o.add(mt, new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q => V(...q))), pts.length * 4, r, n)),
       // a block with four different corners at top and bottom: [x aft, x fwd, half width] below and above
       wedge(mt, y0, b, y1, t, z0 = 0) { const c = (q, y) => [[q[0], y, q[2] + z0], [q[1], y, (q[3] ?? q[2]) + z0], [q[1], y, -(q[3] ?? q[2]) + z0], [q[0], y, -q[2] + z0]], B = c(b, y0), U = c(t, y1), p = [], f = (a, b, c, d) => p.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 4; i++) f(B[i], B[(i + 1) % 4], U[(i + 1) % 4], U[i]); f(...U); f(...B.slice().reverse()); return o.poly(mt, p); },
-      poly(mt, p) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return o.add(mt, g); },
+      poly(mt, p) { for (let i = 0; i < p.length; i += 9) { // turn faces that look down so they look up, or shadows speckle
+          const ny = (p[i + 5] - p[i + 2]) * (p[i + 6] - p[i]) - (p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]), k = Math.abs(ny) > 1e-3 && ny < 0 && p[i + 1] > .5; if (k) for (let j = 0; j < 3; j++) [p[i + 3 + j], p[i + 6 + j]] = [p[i + 6 + j], p[i + 3 + j]]; }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return o.add(mt, g); },
       rail(mt, pts, y, h = 1) { for (let i = 0; i < pts.length - 1; i++) { const [a, c] = pts[i], [b, d] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(b - a, d - c) / 1.3)); for (const k of [.5, 1]) o.rod(mt, [a, y + h * k, c], [b, y + h * k, d], .024, 5); for (let k = 0; k <= n; k++) { const x = a + (b - a) * k / n, z = c + (d - c) * k / n; o.rod(mt, [x, y, z], [x, y + h, z], .024, 5); } } return o; },
       done() { for (const [mt, l] of by) { let n = 0; l.forEach(g => n += g.attributes.position.array.length); const p = new Float32Array(n), q = new Float32Array(n); let i = 0; for (const g of l) { p.set(g.attributes.position.array, i); q.set(g.attributes.normal.array, i); i += g.attributes.position.array.length; g.dispose(); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(q, 3)); const M = new T.Mesh(g, mt); M.castShadow = M.receiveShadow = true; group.add(M); } } }; return o; }
 
@@ -43,7 +45,7 @@
 
   window.buildFloro = function () {
     const g = new T.Group(); g.name = 'VB Florø';
-    const navy = mat(0x1a2740, .68), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x35893f, .8), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);
+    const navyFlat = mat(0x1a2740, 1), navy = mat(0x1a2740, .68), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x35893f, .8), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);
     const put = (geo, mt) => { const M = new T.Mesh(geo, mt); M.castShadow = M.receiveShadow = true; g.add(M); return M; };
     put(skin(d => KEEL(d), () => .12, 12), boot); put(skin(() => .12, d => TOP(d), 14), navy);
     put(deck(.2, 14, .62, .08), green); put(deck(13.3, L, 3.56, .06), green);
@@ -54,7 +56,7 @@
     b.box(black, 3.2, .07, 3.1, m(2.45), .66, 0);                                  // black plate in the working area
     for (const s of [1, -1]) { // bulwark slopes down and in to the roller
       const A = [m(.02), .92, s * 1.56], B = [m(.02), .98, s * 3.2], C = [m(1.5), 1.46, s * 4.45], D = [m(1.35), 1.02, s * 1.62], E = [m(1.75), 1.12, s * 3.3], dn = q => [q[0], .1, q[2]], quad = (a, b, c, d) => [...a, ...b, ...c, ...a, ...c, ...d];
-      b.poly(navy, [...A, ...B, ...E, ...A, ...E, ...D, ...B, ...C, ...E, ...quad(A, B, dn(B), dn(A)), ...quad(A, D, dn(D), dn(A)), ...quad(D, E, dn(E), dn(D)), ...quad(E, C, dn(C), dn(E))]);
+      b.poly(navyFlat, [...A, ...B, ...E, ...A, ...E, ...D, ...B, ...C, ...E, ...quad(A, B, dn(B), dn(A)), ...quad(A, D, dn(D), dn(A)), ...quad(D, E, dn(E), dn(D)), ...quad(E, C, dn(C), dn(E))]);
       b.box(black, .35, .7, 1.0, m(-.02), .35, s * 2.8);
       b.cyl(yellow, .3, .42, m(2.5), .85, s * 2.75).cyl(black, .24, .3, m(2.5), 1.2, s * 2.75).cyl(black, .3, .06, m(2.5), 1.36, s * 2.75); // capstans
       for (const x of [4.2, 5.0]) { const w = half(x, 1.1); b.cyl(navy, .14, .6, m(x), 1.12, s * (w - .3), Math.PI / 2).cyl(yellow, .17, .05, m(x), 1.12, s * (w - .62), Math.PI / 2); }
