@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tow test bench</title>
+<meta name="claude:search" content="Tow a barge behind the tug VB Florø on a long wire with a chain bridle, seen in 3D. See the barge sheer from side to side, how skegs, wire length and bridle change it, and the pull in the wire and each bridle leg. Towing simulator test bench.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#c3cddb;--line:#ffffff40;--glass:#0f1c2ecc;--red:#c8202a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:#3f6f80;color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#v{position:fixed;inset:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:600 14px/1.1 "Segoe UI",system-ui,sans-serif;color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:5px;min-height:36px;padding:0 11px;cursor:pointer}button:hover{background:#2b3d58}button[aria-pressed=true],button[aria-expanded=true]{background:#fff;color:#14233a}:focus-visible{outline:3px solid #ffc53d;outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:6px}
+#task{position:absolute;left:12px;top:12px;max-width:min(430px,calc(100% - 230px));background:var(--glass);border-radius:6px;padding:9px 13px}#say{margin:0;font-weight:600}#take{margin-top:8px;background:var(--red);border-color:var(--red)}#take:disabled{display:none}#end{margin:6px 0 0}#end:empty{display:none}
+#read{position:absolute;right:12px;top:12px;background:var(--glass);border-radius:6px;padding:7px 12px;display:grid;grid-template-columns:auto auto;gap:0 12px;font-size:14px;pointer-events:none}#read b{text-align:right;font-variant-numeric:tabular-nums}#read:not(.all) .x{display:none}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:600;font-size:22px;text-shadow:0 1px 6px #000;pointer-events:none}
+#low{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:end;pointer-events:none}#low>*>*{pointer-events:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0 0;font-size:14px}dt{font-weight:600;white-space:nowrap}dd{margin:0;color:var(--soft)}.hint{display:none}body.pad .hint{display:block;font-size:13px;color:#dfe7f1}figure{margin:0;text-align:center;font-size:14px;text-shadow:0 1px 4px #000}figure canvas{margin:0 auto 3px}canvas.pad{width:150px;height:150px;touch-action:none;cursor:pointer;display:block;border-radius:50%;opacity:.9}
+#mid{display:grid;justify-items:center;gap:7px}#mid .r{justify-content:center}#mid label{width:min(300px,100%);background:var(--glass);border-radius:6px;padding:4px 12px 0;margin:0}
+#menu{position:absolute;left:12px;top:12px;bottom:206px;width:min(360px,calc(100% - 24px));overflow:auto;background:#0f1c2ef2;border-radius:6px;padding:12px 16px 16px;z-index:2}#menu[hidden]{display:none}
+h2{font-size:16px;margin:18px 0 7px}#menu>h2:first-of-type{margin-top:10px}.soft{color:var(--soft);font-size:14px;margin:6px 0 0}label{display:block;font-size:14px;color:var(--soft);margin-top:6px}output{float:right;color:#fff;font-weight:600;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:28px;margin:0;accent-color:#fff}
+@media(max-width:700px){#low{grid-template-columns:auto auto;justify-content:space-between;gap:8px}#mid{grid-column:1/-1;grid-row:1}canvas.pad{width:140px;height:140px}#menu{bottom:12px}#task{max-width:calc(100% - 196px);font-size:14px;padding:7px 10px}#read{font-size:12.5px;padding:6px 9px;gap:0 8px}}
+@media(max-height:560px){canvas.pad{width:120px;height:120px}#menu{bottom:12px}}
+#gr{display:block;width:min(420px,100%);height:112px;background:var(--glass);border-radius:6px}#mid{grid-column:1/-1}.on{background:#fff;color:#14233a}#clk{font-variant-numeric:tabular-nums}
+#low{grid-template-columns:minmax(0,1fr)}</style>
+</head>
+<body data-bench="tow">
+<h1 class="vh">Barge under tow</h1>
+<div id="v"><canvas id="cv" role="img" aria-label="VB Florø towing a barge on a wire"></canvas><div id="msg" aria-live="polite"></div>
+<div id="task"><p id="say"></p><p class="soft" id="clk" style="margin:2px 0 0"></p></div>
+<div id="read"><span>Speed</span><b id="r1"></b><span>Pull in wire</span><b id="r2"></b><span>Port leg</span><b id="r3"></b><span>Starboard leg</span><b id="r4"></b><span>Barge out to</span><b id="r5"></b><span>Barge turned</span><b id="r6"></b><span>Wire out</span><b id="r7"></b><span>Deepest point</span><b id="r8"></b><span>Heading</span><b id="r9"></b><span>Heel</span><b id="r10"></b></div>
+<div id="low"><div id="mid"><canvas id="gr" role="img" aria-label="Last ten minutes: how far out to the side the barge is, and the pull in the wire"></canvas>
+<div id="cam" class="r" role="group" aria-label="Where to look from"></div>
+<div class="r"><button id="skeg" aria-pressed="false">Skegs</button><button id="p10">10° port</button><button id="s10">10° starboard</button><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button></div></div></div>
+<div id="menu" hidden><button id="mc">Close menu</button>
+<h2>This run</h2><div class="r"><button id="again">Start again</button><button id="go">Pause</button><button id="push">Push her bow</button></div>
+<h2>Time</h2><div class="r" id="tm" role="group" aria-label="How fast time runs"></div>
+<label for="pw">Power <output id="opw"></output></label><input type="range" id="pw" min="0" max="1" step="0.05" value="0.35">
+<label for="L">Wire out <output id="oL"></output></label><input type="range" id="L" min="100" max="800" step="50" value="300"><p class="soft">The winch pays out or heaves in half a metre a second.</p>
+<h2>Made fast with</h2><div class="r" id="fast" role="group" aria-label="Bridle or one line"></div>
+<label for="w">Wind <output id="ow"></output></label><input type="range" id="w" min="0" max="25" step="1" value="0">
+<label for="wd">Wind from (000° is up) <output id="owd"></output></label><input type="range" id="wd" min="0" max="345" step="15" value="90">
+<h2>Controller</h2><p class="soft">Touch a stick or a shoulder button to steer yourself, in real time. ✕ is neutral, □ is facing aft or forward, △ is next view, and Options is pause.</p><div class="r" style="margin-top:8px"><button id="helm">Let her hold the course</button></div><p class="soft" id="hs"></p>
+<h2>What is checked, and what is guessed</h2><p class="soft">Barge: 83 x 28 m, 2.5 m draught, about 6000 tonnes. How she swings comes from tank tests of a barge of almost the same shape, and matches the published angles with and without skegs. No waves and no propeller wash on the barge yet. Guessed: how much the wire stretches, and the tug's weight and stability.</p><p class="soft"><b>A test of our calculations, not of a real tow.</b> Do not use it to plan a tow, or to choose power or wire length.</p></div>
+</div>
+<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="../app/tow_physics.js"></script><script src="../app/tug.js"></script><script src="../app/barge.js"></script><script src="../app/gamepad.js"></script><script src="tow_bench.js"></script>
+</body></html>

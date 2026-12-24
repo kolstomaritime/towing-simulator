@@ -5,18 +5,30 @@
   const T = typeof module !== 'undefined' ? require('./tug_physics.js') : window.TUG, { G, RHO, wrap } = T;
   const BIG = { length: 83, beam: 28, draught: 2.5, freeboard: 3.5, // a common size
     windFront: 170, windSide: 450, windSideX: 3,                    // guess, with some deck cargo
-    sideDrag: 1.0, endDrag: .6, bridle: 27 };                       // guess; bridle legs 27 m as on the tug's own gear
-  function make(over) { const p = Object.assign({}, BIG, over), m = RHO * p.length * p.beam * p.draught; return { p, m, mx: .08 * m, mz: .25 * m, Iz: m * (p.length ** 2 + p.beam ** 2) / 12 * 1.2 }; }
+    sideDrag: 1.0, bridle: 27 };                       // guess; bridle legs 27 m as on the tug's own gear
+  function make(over) { const p = Object.assign({}, BIG, over), m = RHO * p.length * p.beam * p.draught; return { p, m, mx: .06 * m, mz: .337 * m, Iz: m * (.252 * p.length) ** 2 * 1.302 }; }
   const start = (X = 0, Z = 0, h = 0) => ({ X, Z, h, u: 0, v: 0, r: 0 });
   const turn = (x, z, h) => [x * Math.cos(h) - z * Math.sin(h), x * Math.sin(h) + z * Math.cos(h)];
   // speed over the water of a point fixed to a vessel, in the picture's directions
   const speedAt = (s, x, z) => turn(s.u - s.r * z, s.v + s.r * x, s.h);
 
-  // F: list of {fx, fz, x, z}: force in the picture's directions, place in the barge's own axes
-  function step(b, k, F, env, dt) {
+  /* Forces on a flat box barge moving ahead, measured in a towing tank: barge "2B" (61 x 21.3 x 2.74 m) without and with two skegs.
+     Fitriadhy, Yasukawa & Koh, Ocean Engineering 2013, table 2. The four main ones are the same in a second paper. v and r are per speed. */
+  const HULL = { vv: [-.0188, -.1152], vr: [-.0085, -.1086], rr: [-.0272, -.1311], uu: [-.0635, -.0641],
+    Yv: [-.4027, -.4373], Yr: [.0568, .1355], Yvvv: [-.2159, -.7265], Yvvr: [.4840, .3263], Yvrr: [.495, -.2424], Yrrr: [-.8469, -.4167],
+    Nv: [-.1160, -.0491], Nr: [-.0237, -.0742], Nvvv: [.0458, -.0067], Nvvr: [-.0578, -.2486], Nvrr: [.2099, .0360], Nrrr: [-.0982, 0] };
+  const ahead = (k, u) => .5 * RHO * u * Math.abs(u) * k.p.length * k.p.draught * -HULL.uu[0];
+  // how much the measured table counts: fully at ordinary drift, not at all when she lies across or is nearly still. There the strips along the hull take over
+  const tableShare = (k, b) => { const U = Math.hypot(b.u, b.v); if (U < .05 || b.u <= 0) return 0; const c = (x, a, e) => Math.max(0, Math.min(1, (e - x) / (e - a))); return c(Math.atan2(Math.abs(b.v), b.u) * 180 / Math.PI, 45, 65) * c(Math.abs(b.r) * k.p.length / U, .9, 1.4); };
+  // F: list of {fx, fz, x, z}: force in the picture's directions, place in the barge's own axes. skeg: 0 none, 1 two skegs
+  function step(b, k, F, env, dt, skeg = 0) {
     const { p } = k; let X = 0, Z = 0, N = 0; const add = (fx, fz, x, z) => { X += fx; Z += fz; N += x * fz - z * fx; };
     for (const f of F) { const [a, c] = turn(f.fx, f.fz, -b.h); add(a, c, f.x, f.z); }
-    X -= .5 * RHO * p.endDrag * p.beam * p.draught * b.u * Math.abs(b.u) + 400 * b.u; const n = 16, dx = p.length / n; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - p.length / 2, q = b.v + x * b.r; add(0, -.5 * RHO * p.sideDrag * p.draught * dx * q * Math.abs(q), x, 0); }
+    const w = tableShare(k, b); X -= (1 - w) * ahead(k, b.u) + 400 * b.u;
+    if (w) { const L = p.length, U = Math.hypot(b.u, b.v), v = b.v / U, r = b.r * L / U, q = w * .5 * RHO * L * p.draught * U * U, h = n => HULL[n][0] + (HULL[n][1] - HULL[n][0]) * skeg;
+      X += q * (h('uu') + h('vv') * v * v + h('vr') * v * r + h('rr') * r * r); Z += q * (h('Yv') * v + h('Yr') * r + h('Yvvv') * v ** 3 + h('Yvvr') * v * v * r + h('Yvrr') * v * r * r + h('Yrrr') * r ** 3);
+      N += q * L * (h('Nv') * v + h('Nr') * r + h('Nvvv') * v ** 3 + h('Nvvr') * v * v * r + h('Nvrr') * v * r * r + h('Nrrr') * r ** 3) + w * (k.mz - k.mx) * b.u * b.v; } // the table already holds the turning moment from added mass
+    const n = 16, dx = p.length / n; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - p.length / 2, q = b.v + x * b.r; add(0, -(1 - w) * .5 * RHO * p.sideDrag * p.draught * dx * q * Math.abs(q), x, 0); }
     if (env.wind > 0) { const W = env.windFrom + Math.PI, ax = env.wind * Math.cos(W - b.h) - b.u - env.current * Math.cos(env.currentTo - b.h), az = env.wind * Math.sin(W - b.h) - b.v - env.current * Math.sin(env.currentTo - b.h), q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .8 * p.windFront, q * az * .95 * p.windSide, p.windSideX, 0); }
     b.u += (X + (k.m + k.mz) * b.v * b.r) / (k.m + k.mx) * dt; b.v += (Z - (k.m + k.mx) * b.u * b.r) / (k.m + k.mz) * dt; b.r += (N - (k.mz - k.mx) * b.u * b.v) / k.Iz * dt;
     b.h += b.r * dt; const [vx, vz] = turn(b.u, b.v, b.h); b.X += (vx + env.current * Math.cos(env.currentTo)) * dt; b.Z += (vz + env.current * Math.sin(env.currentTo)) * dt; return b;
@@ -43,6 +55,6 @@
     if (line && D > line.free) { const f = Math.max(0, line.k * (D - line.free) - line.k * .4 * info.closing); info.pull = f; onTug.push({ n: f, dir: Math.atan2(dz, dx) - s.h, x: -17.4, z: 0, y: 1 }); onBarge.push({ fx: -dx / D * f, fz: -dz / D * f, x: L2, z: 0 }); }
     return { onTug, onBarge, info };
   }
-  const B = { BIG, make, start, step, meet, turn, speedAt, OUT };
+  const B = { BIG, HULL, ahead, make, start, step, meet, turn, speedAt, OUT };
   if (typeof module !== 'undefined') module.exports = B; else window.BARGE = B;
 })();

@@ -21,6 +21,10 @@ Small simulators that test one thing each. When something is wrong in the big on
 
 **Bench 3, first version (24 December 2026):** drifting barge, wash on the barge, lee, contact, light wire and bridle to the shark jaw. Kristian on how the tug alone moves: feels right, sluggish and hard to manoeuvre finely, as in real life. Still missing: suction and pressure close to the hull. Guessed: share of wash that pushes the barge, amount of lee, how far the wire can be passed (14 m), tugger speed, light wire parting at 15 t.
 
+**Bench 4, first version (24 December 2026):** barge on wire and bridle behind VB Florø, sheering by itself. Forces on the barge are measured ones for a barge of nearly the same shape (Fitriadhy, Yasukawa & Koh 2013). Without skegs she turns 50 degrees (paper 51), with two skegs she is steady (paper: steady). Another barge (Lee & Lee 2016) went 28 degrees out on one line and 20 with a bridle: ours 27 and 21. **Does not match well:** twice the line gave 46 % less there, ours 25 % less. No waves, no wash on the barge, no current yet.
+
+**Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
+
 **The approach, as Kristian does it (24 December 2026):**
 - *Large barge with its own bridle* on the bow, lowered with the barge's HPU winch: stern first towards her bow. Receive a wire, pull it in over the deck with the tugger, and into the shark jaw. Built first.
 - *Smaller barge without a bridle:* alongside at the bow to put ABs aboard and crane the towing gear over. Needs contact between the hulls and the crane's reach. Built second.

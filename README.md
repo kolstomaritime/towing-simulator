@@ -13,6 +13,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `lab/tug.html` – test bench 2: drive the tug alone. `app/tug_physics.js` is how she moves. Run `node lab/tug_answers.js` after every change
 - `app/gamepad.js` – game controller as the two handles. Run `node lab/gamepad_answers.js` after every change
 - `lab/approach.html` – test bench 3: come in stern first to a drifting barge and take her bridle. `app/barge_physics.js` is the barge, wash, lee and contact. Run `node lab/approach_answers.js` and `node lab/approach_helmsman.js` after every change
+- `lab/tow.html` – test bench 4: the barge under tow. `app/tow_physics.js` is the wire in 3D, the bridle and the tow. Run `node lab/tow_answers.js` after every change
 - `docs/PLAN.md` – the plan
 - `app/three.js` – the 3D library (three.js, MIT licence)
 
