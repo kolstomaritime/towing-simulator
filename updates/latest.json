@@ -1,5 +1,5 @@
 {
- "version": "0.13.1",
- "sha256": "e78942fa41ea56ff8b75b8d91563822ff84b4e1c88216f6c5b5c9b41668bcf70",
- "notes": "Spray when her bow comes down, and waves no longer run through the after deck."
+ "version": "0.13.2",
+ "sha256": "751a4bef2b56cae3ee5cad2d03aa375e1b90714cfd916e0c5dc6e9e598473977",
+ "notes": "Updates can now be installed even when the program lies in OneDrive. That part comes with the new program, 1.2.0."
 }
