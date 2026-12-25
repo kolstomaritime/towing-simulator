@@ -1,5 +1,5 @@
 {
- "version": "0.18.0",
- "sha256": "39a060a2482aea38bab5bb0f6def427bdea7c245f01c8a94de16a5380a97c6cb",
- "notes": "The radio. Orders in Kristian's words, and the tugs repeat them: press \"Repeat the order\", R or circle. The pilot sees what is not repeated yet, and can send a tug out in position to call ready."
+ "version": "0.19.0",
+ "sha256": "cf594564d35313bd831b8a3300f3aeb79fee9f7bbd35b521831bd40b9c35f956",
+ "notes": "The second tug is Kinn, with her own 73 tonnes. You choose who lies forward and who lies aft, and you can drive either of them. When the computer is the pilot, the ship lands more softly on the quay."
 }

@@ -24,6 +24,8 @@
     windFront: 90, windSide: 220, windSideX: 1.5, windHeight: 4.5, // guess from photos
     pinsX: -15.35, pinsHeight: 1.3 // photo
   };
+  /* VB Kinn, the tug Florø normally works with in Larvik (Kristian, 25 December 2026). Only what is said here is different from Florø. page = the company's own page about her, read the same day: ASD, 34.3 x 11 m, draught 4.5 m, 470 GT, 5060 BHP, 73 t, 12 knots, built 2001 */
+  const KINN = { bollardT: 73, beam: 11, draught: 4.5, topKn: 12, /* page */ massT: 875, lengthWl: 32.2, sideDraught: 4.1 /* Florø's guesses, made smaller as length x beam x draught is. Her thrusters, bow thruster and stability are taken to be like Florø's */ };
   const table = (t, x) => { if (x <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, b] = t[i - 1], [c, d] = t[i]; return b + (d - b) * (x - a) / (c - a); } return t[t.length - 1][1]; };
   // share of bollard pull left when moving along with the thrust, knots (ideal curve lowered towards 12 kn)
   const FADE = [[-3, 1.04], [0, 1], [2, .9], [4, .8], [6, .71], [8, .62], [10, .53], [12, .45], [15, .3]];
@@ -85,6 +87,6 @@
   };
   // sidestep like someone who watches the heading: more or less push at the stern
   const keep = (s, k, dir, f, h0) => SET.side(dir, f, k, Math.max(-.8, Math.min(.8, dir * (wrap(s.h - h0) * 12 + s.r * 45))));
-  const TUG = { FLORO, make, start, step, SET, keep, CALM, KN, D, G, RHO, resist, gz, wrap };
+  const TUG = { FLORO, KINN, make, start, step, SET, keep, CALM, KN, D, G, RHO, resist, gz, wrap };
   if (typeof module !== 'undefined') module.exports = TUG; else window.TUG = TUG;
 })();

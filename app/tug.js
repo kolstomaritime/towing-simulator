@@ -43,8 +43,9 @@
   function text(lines, h, color = '#eef0ee') { const c = document.createElement('canvas'), k = 128; c.height = k * lines.length; const x = c.getContext('2d'), F = i => `700 ${i ? 74 : 112}px Arial, sans-serif`; let w = 0; lines.forEach((s, i) => { x.font = F(i); w = Math.max(w, x.measureText(s).width); }); c.width = Math.ceil(w) + 8; lines.forEach((s, i) => { x.font = F(i); x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, c.width / 2, k * (i + .5) - (i ? 22 : 0)); });
     const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; t.anisotropy = 4; return { mat: new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 }), w: h * lines.length * c.width / c.height, h: h * lines.length }; }
 
-  window.buildFloro = function () {
-    const g = new T.Group(); g.name = 'VB Florø';
+  /* kinn: the same boat with Kinn's name on, until there are pictures of her to build from */
+  window.buildFloro = function (kinn) {
+    const g = new T.Group(); g.name = kinn ? 'VB Kinn' : 'VB Florø';
     const navyFlat = mat(0x1a2740, 1), navy = mat(0x1a2740, .68), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x35893f, .8), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);
     const put = (geo, mt) => { const M = new T.Mesh(geo, mt); M.castShadow = M.receiveShadow = true; g.add(M); return M; };
     put(skin(d => KEEL(d), () => .12, 12), boot); put(skin(() => .12, d => TOP(d), 14), navy);
@@ -111,7 +112,7 @@
     b.done();
     // name on bow and stern, both sides, laid on the plating
     const name = (lines, h, d, y) => { const t = text(lines, h); for (const s of [1, -1]) { const n = 10, p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (const j of [0, 1]) { const f = i / n, dd = d + (f - .5) * t.w, yy = y + (j - .5) * t.h; p.push(m(place(dd, yy)), yy, s * (half(dd, yy) + .05)); uv.push(s > 0 ? f : 1 - f, j); if (i && j) { const a = i * 2; s > 0 ? ix.push(a - 2, a, a - 1, a - 1, a, a + 1) : ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); g.add(new T.Mesh(q, t.mat)); } };
-    name(['VB FLORØ'], .62, 26.9, 4.88); name(['VB FLORØ', 'FLORØ'], .38, 3.5, 1.1);
+    name([kinn ? 'VB KINN' : 'VB FLORØ'], .62, 26.9, 4.88); name(kinn ? ['VB KINN'] : ['VB FLORØ', 'FLORØ'], .38, 3.5, 1.1);
     const radar = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), blue); radar.position.set(m(23), 12.15, 0); g.add(radar); g.userData.radar = radar;
     /* where things act, for the simulator: metres in this model's own axes */
     g.userData.points = { wirePort: V(m(13.3), 2.45, 0), roller: V(m(.42), 1.0, 0), pins: V(m(2.2), 1.3, 0), sharkJaw: V(m(3.4), .7, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
