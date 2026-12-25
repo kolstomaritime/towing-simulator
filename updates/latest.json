@@ -1,5 +1,5 @@
 {
- "version": "0.19.0",
- "sha256": "cf594564d35313bd831b8a3300f3aeb79fee9f7bbd35b521831bd40b9c35f956",
- "notes": "The second tug is Kinn, with her own 73 tonnes. You choose who lies forward and who lies aft, and you can drive either of them. When the computer is the pilot, the ship lands more softly on the quay."
+ "version": "0.20.0",
+ "sha256": "8a965772a8101e3ee7cfbd5366e3a8852f43d0a4cec23fc24ccdb1af699365f1",
+ "notes": "Kinn is her own animal now: quicker hull, thrusters half round in 8 seconds, and a clutch that gives 30 tonnes the moment it is in. Clutch in and out with the button, K, or both sticks pressed in. You can take Kinn in the exercises and in free mode too."
 }
