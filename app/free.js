@@ -5,8 +5,8 @@
   const Nd = typeof module !== 'undefined', T = Nd ? require('./tug_physics.js') : window.TUG, S = Nd ? require('./ship_physics.js') : window.SHIP, { D } = T;
   function make(w, o = {}) { const J = { free: true, phase: 'free', done: false, ord: '', say: '' }, inside = o.where === 'larvik'; if (!inside) w.deep = 40;
     J.place = () => { if (!inside) return [-2700, -170, 0, 0]; const { a, b } = o.quay, h = Math.atan2(b[1] - a[1], b[0] - a[0]); return [(a[0] + b[0]) / 2 + Math.cos(h - Math.PI / 2) * 95, (a[1] + b[1]) / 2 + Math.sin(h - Math.PI / 2) * 95, h - Math.PI + 12 * D, 0]; };
-    // the tug starts 45 m off her starboard side, looking at her
-    J.tug = () => { const t = S.fast(w, 0, 'You'), [X, Z] = S.pose(w.q)(0, w.body.hw + 55); t.line = null; t.mode = 'free'; Object.assign(t.s, { X, Z, h: w.q.h - Math.PI / 2, u: 0, v: 0, r: 0 }); return t; };
+    // a tug starts 45 m off her starboard side, looking at her. at: how far forward of the middle
+    J.tug = (at = 0, name = 'You') => { const t = S.fast(w, 0, name), [X, Z] = S.pose(w.q)(at, w.body.hw + 55); t.line = null; t.mode = 'free'; Object.assign(t.s, { X, Z, h: w.q.h - Math.PI / 2, u: 0, v: 0, r: 0 }); return t; };
     J.next = () => J.say;
     J.tell = (t, p, aft) => { const end = aft ? 'stern' : 'bow'; if (t.line) { const pull = t.pull / 9810; J.ord = pull > 1 ? 'Pulling' : t.push > 9810 ? 'Pushing' : 'Fast, slack line'; const a = Math.atan2(t.s.Z - w.q.Z, t.s.X - w.q.X); J.say = pull > 1 ? 'At ' + clock(w, t) + " o'clock, with her bow at 12." : 'Pull any way you like, or push.'; } else { J.ord = t.push > 9810 ? 'Pushing' : 'Free'; J.say = p.ok ? 'Close enough. Make fast here if you want to.' : p.d >= 20 ? `Your ${end} is ${p.d.toFixed(0)} m off. Come within 20 m to make fast, or push anywhere.` : 'Too much speed against her to make fast.'; } };
     return J; }

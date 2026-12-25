@@ -61,6 +61,8 @@ Small simulators that test one thing each. When something is wrong in the big on
 
 **One world on every page (25 December 2026), `app/world_view.js`:** the same sky, light, water, wash and wake on all pages. The waves that are drawn are the waves that lift the vessels, as a pure height. Ripples and foam are only for the eye. Colour on the water takes the glitter away, so that push and suck stays easy to see. A slow computer gets fewer dots, never another movement.
 
+**The rest of the Larvik job (25 December 2026):** two choices in the menu. *She goes in and stops first:* the tugs keep along with her, make fast when she lies still, and tighten up before she is turned. *The aft tug keeps out:* on about 25 m of line, between 5 and 6 o'clock, it drags her astern on the last stretch while the forward tug holds her bow, and comes back in to push and pull for the last ship's breadths. Line length and clock are guesses to ask Kristian about. Fifteen whole jobs with different wind, speed and one or two tugs: fourteen touched the quay at 16 cm/s or less, one at 28 cm/s.
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**
