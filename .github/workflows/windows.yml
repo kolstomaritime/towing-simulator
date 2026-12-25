@@ -44,6 +44,16 @@ jobs:
           Copy-Item -Recurse "$d\data\self-test" "$PWD\dist\self-test"
           Remove-Item -Recurse -Force "$d\data"
           if (-not (Select-String -Path "$PWD\dist\self-test\report.txt" -Pattern "SELF-TEST OK" -Quiet)) { exit 1 }
+      - name: The same with Windows' own Direct3D, which turns the shaders into another language
+        shell: pwsh
+        run: |
+          $d = "$PWD\dist\out\Towing Simulator"
+          $p = Start-Process -FilePath "$d\Towing Simulator.exe" -ArgumentList "--self-test","--use-angle=d3d11-warp","--ignore-gpu-blocklist" -PassThru
+          if (-not $p.WaitForExit(400000)) { $p.Kill(); "Stopped after 7 minutes" }
+          Get-Content "$d\data\self-test\report.txt"
+          Copy-Item -Recurse "$d\data\self-test" "$PWD\dist\self-test\direct3d"
+          Remove-Item -Recurse -Force "$d\data"
+          if (-not (Select-String -Path "$PWD\dist\self-test\direct3d\report.txt" -Pattern "SELF-TEST OK" -Quiet)) { exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: self-test, path: dist/self-test }
