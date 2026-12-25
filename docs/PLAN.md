@@ -55,6 +55,8 @@ Small simulators that test one thing each. When something is wrong in the big on
 
 **Purple water (Kristian, 24 December 2026):** all water that pushes or sucks is purple, deeper where it is stronger, with + and −. One button (C key, Share on the controller) turns it off, to show that nobody sees it in real life. Orange and blue is still a choice.
 
+**Free mode (asked for by Kristian, 25 December 2026):** a container feeder or a barge, in open water or inside Larvik. Make fast where you like within 20 m, over the bow or the stern, and push and pull at any angle. Arrows show each push and pull in tonnes, and a red post shows the point she turns about. Her engine, rudder and thruster can be set. The barge has no push and suck.
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

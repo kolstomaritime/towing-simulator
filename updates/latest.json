@@ -1,5 +1,5 @@
 {
- "version": "0.7.0",
- "sha256": "c72751f7025c15abfd114d661d41c3bd1971a4a96e2de5e6981c5e2b0acb4cd6",
- "notes": "A third way of coming alongside: scissoring with both thrusters at 75 %. It answers twice as fast, and so do the mistakes, which you can also watch."
+ "version": "0.8.0",
+ "sha256": "b12bf7e71ad252b2419ee72766336727fbab8e213a15c8af9a03688c2b66572f",
+ "notes": "Free mode: a ship or a barge, make fast where you like over the bow or the stern, and push and pull at any angle. Arrows show the forces, and a red post shows where she turns about."
 }
