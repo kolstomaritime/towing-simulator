@@ -27,6 +27,7 @@
   function closest(w, s) { let g = 1e9, at = 0, on = 0; const P = S.pose(s); for (const [x, z] of B.OUT) { const [X, Z] = P(x, z), [a, b] = S.local(w.q, X, Z), i = S.inside(S.poly, a, b), d = i.out === undefined ? 0 : i.out; if (d < g) { g = d; at = x; on = a; } } return { gap: g, part: at > 9 ? 'bow' : at < -9 ? 'stern' : 'side', on }; }
   const place = x => { const n = Math.round(x), m = Math.abs(n); return n > 40 ? Math.max(0, 81 - n) + ' m aft of her stem' : n < -40 ? Math.max(0, 81 + n) + ' m ahead of her stern' : m + ' m ' + (n < 0 ? 'aft' : 'ahead') + ' of her midships'; };
   function make(w, kind, o = {}) {
+    if (KIND[kind].make) return KIND[kind].make(w, o); // an exercise with a file of its own (letgo.js)
     const K = KIND[kind], U = o.speed || 6 * KN, show = o.show || 'drive', swing = o.late ? 8 : 4, X0 = -2700, Z0 = -170; w.deep = 20;
     const J = { drill: kind, phase: 'drill', show, K, trail: [], t: 0, done: false, ord: show === 'drive' ? K.ord : SHOW[kind].find(v => v[0] === show)[1], say: K.side && show !== 'drive' ? SAY[show] : K.say, inside: 0, wide: [99, 0], turn: [0, 0], least: { gap: 99 }, most: 0 };
     J.place = () => [X0, Z0, 0, U];

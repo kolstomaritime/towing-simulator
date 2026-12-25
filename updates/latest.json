@@ -1,5 +1,5 @@
 {
- "version": "0.13.2",
- "sha256": "751a4bef2b56cae3ee5cad2d03aa375e1b90714cfd916e0c5dc6e9e598473977",
- "notes": "Updates can now be installed even when the program lies in OneDrive. That part comes with the new program, 1.2.0."
+ "version": "0.14.0",
+ "sha256": "deac81c4ebfeff65179847907d6d583d23cbd0149e53bdb2fde768d3e8b5ae0d",
+ "notes": "Letting go is no longer a button. The line must hang slack before the deckhand can lift the eye off the bollard, and stay slack until you have it home. New exercise \"Let go under way\", with 25, 40 or 60 m of line. Leaving Larvik: she goes ahead at once, and the tugs must keep pace."
 }

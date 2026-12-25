@@ -16,6 +16,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `lab/approach.html` – test bench 3: come in stern first to a drifting barge and take her bridle. `app/barge_physics.js` is the barge, wash, lee and contact. Run `node lab/approach_answers.js` and `node lab/approach_helmsman.js` after every change
 - `lab/tow.html` – test bench 4: the barge under tow. `app/tow_physics.js` is the wire in 3D, the bridle and the tow. Run `node lab/tow_answers.js` after every change
 - `app/water.js` – the water a moving ship pushes and sucks, and what it does to a tug. `app/water_view.js` draws it. Run `node lab/water_answers.js` after every change
+- `app/letgo.js` – the exercise "Let go under way". Checked by `node lab/drill_answers.js`
 - `app/drill.js` – the exercises beside her, past the shoulder and past the quarter. Run `node lab/drill_answers.js` after every change
 - `app/free.js` – free mode, `app/force_view.js` – the arrows and the point she turns about. Run `node lab/free_answers.js` after every change
 - `app/float.js` – what waves do to a vessel. Run `node lab/sea_answers.js` after every change
