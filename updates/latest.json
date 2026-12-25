@@ -1,5 +1,5 @@
 {
- "version": "0.11.0",
- "sha256": "c51a321ca800c61aef86173c9b2f142d21864b406b7b38b47a7db14660d4d17d",
- "notes": "Two people, two tugs: two computers on the same home network, one tug each, on the Larvik job or in free mode. This one needs the newest program (1.1.0) from GitHub on both computers."
+ "version": "0.12.0",
+ "sha256": "32d01655045372e602af834a93043c71ca18205b676c5e332b2c6f641d147970",
+ "notes": "A lift for the whole picture: the ship, the barge and Larvik get plating, rust, ribs, rails, stones and wood, and the wash shows where the thrusters throw the water. A lighter picture can be chosen in the menu for slow computers."
 }

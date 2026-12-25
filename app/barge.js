@@ -1,7 +1,12 @@
 /* The 83 x 28 m barge as a picture. Origin midships at the waterline, bow towards +x. */
 function buildBarge() {
   const T = THREE, g = new T.Group(), m = (c, r) => new T.MeshStandardMaterial({ color: c, roughness: r }), box = (w, h, d, x, y, z, mt) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), mt); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); };
-  const hull = m(0x9a4a2c, .85), dk = m(0x5d6466, .9), st = m(0x2b2f33, .7);
+  const hull = Object.assign(m(0xb0573a, .8), { map: SURF.plate(4, 1) }), dk = Object.assign(m(0x737b7d, .9), { map: SURF.deck(7, 3) }), st = m(0x2b2f33, .7);
   box(83, 6, 28, 0, 0, 0, hull); box(82, .1, 27, 0, 3.05, 0, dk); for (const z of [-8, 8]) box(1.6, .9, 1.1, 39.9, 3.5, z, st);
-  box(3, 2.4, 3, 34.5, 4.2, 0, m(0xd9b11f, .6)); for (let i = 0; i < 4; i++) box(11, 2.6, 5, 17.5 - i * 14, 4.35, i % 2 ? 5 : -5, i % 2 ? m(0x2d5a66, .8) : m(0x8a8672, .8)); return g;
+  box(3, 2.4, 3, 34.5, 4.2, 0, m(0xd9b11f, .6)); for (let i = 0; i < 4; i++) box(11, 2.6, 5, 17.5 - i * 14, 4.35, i % 2 ? 5 : -5, Object.assign(i % 2 ? m(0x3a7384, .75) : m(0xa8a38a, .75), { map: SURF.ribs() }));
+  // rubbing bands, tyres, bollards, plates for the bridle, manholes, ladders and a low rail aft
+  const all = (geo, mt, L) => { const q = new T.InstancedMesh(geo, mt, L.length), A = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(); L.forEach(([x, y, z, a = 1, b = 1, c = 1, rx = 0, ry = 0], i) => q.setMatrixAt(i, A.compose(new T.Vector3(x, y, z), Q.setFromEuler(E.set(rx, ry, 0)), new T.Vector3(a, b, c)))); q.castShadow = q.receiveShadow = true; g.add(q); }, one = new T.BoxGeometry(1, 1, 1), B = [], S = [], H = [];
+  for (const s of [-1, 1]) { B.push([0, 2.55, s * 14.05, 83.3, .3, .22], [0, .9, s * 14.05, 83.3, .25, .2]); for (let x = -40; x <= 40; x += 4) B.push([x, 1.6, s * 14.04, .16, 1.9, .16]); for (const x of [-37, -18, 0, 18, 37]) for (const d of [-.55, .55]) S.push([x + d, 3.55, s * 13.1, 1, 1, 1]); for (const x of [-30, -10, 10, 30]) for (let i = 0; i < 6; i++) B.push([x, .3 + i * .45, s * 14.2, .5, .05, .1]); B.push([40.5, 3.2, s * 8, 1.8, .3, 2.2]); }
+  for (const x of [-32, -11, 6, 27]) for (const z of [-10.5, 10.5]) H.push([x, 3.14, z, 1, 1, 1]); for (let z = -13; z <= 13; z += 2.6) B.push([-41, 3.65, z, .07, 1.1, .07]); B.push([-41, 4.15, 0, .06, .06, 26], [-41, 3.7, 0, .05, .05, 26], [41.6, 1.2, 0, .3, .3, 28.2], [41.6, 2.6, 0, .3, .3, 28.2]);
+  all(one, m(0x3a2e29, .8), B); all(new T.CylinderGeometry(.24, .24, 1, 10), st, S); all(new T.CylinderGeometry(.38, .38, .08, 12), m(0x3e4447, .7), H); const ty = [], tg = new T.TorusGeometry(.55, .22, 6, 14); for (const s of [-1, 1]) for (let x = -34; x <= 34; x += 8.5) ty.push([x, 1.9, s * 14.35]); for (const z of [-11, -5.5, 5.5, 11]) ty.push([41.95, 1.9, z, 1, 1, 1, 0, Math.PI / 2]); all(tg, m(0x17191b, .95), ty); return g;
 }
