@@ -1,5 +1,5 @@
 {
- "version": "0.10.0",
- "sha256": "ab2ce753a013873597696a7e09d65444e5cc90ba808828da2c563f02fddde598",
- "notes": "The rest of the Larvik job: she can go in and stop before the tugs make fast, and the aft tug can keep out on a longer line and drag her astern. The pilot keeps her stern clear of the quay and brakes her earlier."
+ "version": "0.11.0",
+ "sha256": "c51a321ca800c61aef86173c9b2f142d21864b406b7b38b47a7db14660d4d17d",
+ "notes": "Two people, two tugs: two computers on the same home network, one tug each, on the Larvik job or in free mode. This one needs the newest program (1.1.0) from GitHub on both computers."
 }
