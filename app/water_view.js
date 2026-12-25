@@ -1,11 +1,11 @@
 /* Shows what app/water.js works out: push and suck as colour on the water, arrows at the tug's bow and stern, and moving lines for the flow.
    Usual look (Kristian's wish): all water that pushes or sucks is purple, deeper where it is stronger. + pushes and - sucks.
    Other look, view.two = true: orange pushes, light blue sucks, in three steps. Works for colour-blind people too. */
-function makeWaterView(sc) {
+function makeWaterView(sc, waves) { // waves: the drawn sea's own numbers (app/world_view.js), so that the colour rides on the waves
   const T = THREE, W = WATER, S = 3, BIG = 1.9, NX = 113, NY = 79, n = NX * NY, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), pr = new Float32Array(n), ix = [];
   for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const k = i * NY + j; pos[k * 3] = (i - (NX - 1) / 2) * S; pos[k * 3 + 2] = (j - (NY - 1) / 2) * S; if (i < NX - 1 && j < NY - 1) ix.push(k, k + 1, k + NY, k + 1, k + NY + 1, k + NY); }
   g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('p', new T.BufferAttribute(pr, 1)); g.setIndex(ix);
-  const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { two: { value: 0 } }, vertexShader: 'attribute float p; varying float P; varying vec2 Q; void main(){ P = p; Q = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { two: { value: 0 }, W: waves.W }, vertexShader: `uniform vec4 W[${waves.W.value.length}]; attribute float p; varying float P; varying vec2 Q; void main(){ P = p; Q = position.xz; vec4 w = modelMatrix * vec4(position, 1.); float y = 0.; for (int i = 0; i < ${waves.W.value.length}; i++) { if (W[i].z == 0.) break; y += W[i].z * cos(dot(W[i].xy, w.xz) + W[i].w); } w.y += y * 1.02; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float two; varying float P; varying vec2 Q;
       void main(){ float a = abs(P), s = P > 0. ? 1. : -1., st = a < 50. ? 0. : a < 150. ? 1. : a < 400. ? 2. : 3.; float al = st < .5 ? 0. : st < 1.5 ? .30 : st < 2.5 ? .55 : .80; vec3 c = s > 0. ? vec3(1., .624, .11) : vec3(.486, .769, 1.);
         float w = fwidth(a) * 1.1 + 1e-4, e = min(min(abs(a - 50.), abs(a - 150.)), abs(a - 400.)); float line = 1. - smoothstep(w * .5, w * 1.4, e); if (s < 0.) line *= step(.45, fract((Q.x + Q.y) / 5.)); al = max(al, line * .85);
