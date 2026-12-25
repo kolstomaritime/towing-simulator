@@ -1,5 +1,5 @@
 {
- "version": "0.17.0",
- "sha256": "19f444fe3ca2b1407c06825c918203b6a1292b0f2ae8606f31e231266cc31a4d",
- "notes": "You can be the pilot: her engine, rudder and bow thruster, and the orders to the tugs. Alone, or as one of two people. The second person can choose himself: a tug or the pilot."
+ "version": "0.18.0",
+ "sha256": "39a060a2482aea38bab5bb0f6def427bdea7c245f01c8a94de16a5380a97c6cb",
+ "notes": "The radio. Orders in Kristian's words, and the tugs repeat them: press \"Repeat the order\", R or circle. The pilot sees what is not repeated yet, and can send a tug out in position to call ready."
 }

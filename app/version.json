@@ -1,1 +1,1 @@
-{ "version": "0.17.0", "shell": 1, "notes": "You can be the pilot: her engine, rudder and bow thruster, and the orders to the tugs. Alone, or as one of two people. The second person can choose himself: a tug or the pilot." }
+{ "version": "0.18.0", "shell": 1, "notes": "The radio. Orders in Kristian's words, and the tugs repeat them: press \"Repeat the order\", R or circle. The pilot sees what is not repeated yet, and can send a tug out in position to call ready." }

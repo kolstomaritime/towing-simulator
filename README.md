@@ -17,6 +17,7 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `lab/tow.html` – test bench 4: the barge under tow. `app/tow_physics.js` is the wire in 3D, the bridle and the tow. Run `node lab/tow_answers.js` after every change
 - `app/water.js` – the water a moving ship pushes and sucks, and what it does to a tug. `app/water_view.js` draws it. Run `node lab/water_answers.js` after every change
 - `app/helm.js` – what the pilot has in front of him
+- `app/radio.js` – the orders in words, and the tugs repeating them
 - `app/rope.js` – the floating forward line, its shape on the water and whether a propeller takes it
 - `app/letgo.js` – the exercise "Let go under way". Checked by `node lab/drill_answers.js`
 - `app/drill.js` – the exercises beside her, past the shoulder and past the quarter. Run `node lab/drill_answers.js` after every change
