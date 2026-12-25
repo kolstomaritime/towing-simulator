@@ -1,5 +1,5 @@
 {
- "version": "0.15.0",
- "sha256": "6ed543785eddbeafc20cd70eb0cb89bdd594cf6e5391c58bf1e74fc134fe0ebc",
- "notes": "The forward line floats, as Dyneema does. Slack lies on the water, trails aft along you, and can go into a propeller. The messenger runs fast round the bollard, and the forward winch is a high speed one."
+ "version": "0.16.0",
+ "sha256": "f3989d0c1f1240d7a8ce0d56d233bd8aebc6da61a49c7162ff66d400f563196c",
+ "notes": "Wash and suction from the thrusters move the floating line, and the other tug. New exercise \"Line by your propeller\": a split second decision, and what it cost you. You can have a tug behind you, and the two tugs can hit each other."
 }
