@@ -6,12 +6,14 @@
   'use strict';
   const G = 9.81, RHO = 1025, KN = 0.514444, D = Math.PI / 180;
   const FLORO = {
-    massT: 900,             // guess, 700-1000
+    massT: 900,             // calculated from length, beam, draught and a usual fullness (.55). Between 700 and 1000 until we have her papers
     lengthWl: 33,           // guess from photos
     beam: 10.8,             // sheet
     draught: 4.6,           // sheet, unclear what it is measured to
-    sideDraught: 4.2,       // guess: depth that resists sideways motion
-    sideDrag: 0.9,          // guess, books give 0.8-1.1
+    hullT: 4.3,             // guess: depth of the hull itself at its deepest, without skeg
+    cut: { aft: 0, aftEnd: .85, aftPow: 1.3, bow: 8.6 / 15.3, bowPow: 2.5 }, // shape of the bottom seen from the side, measured from the drawing of VB Norwegian Falcon (a newer tug of the same kind). Used for all three until we have their own
+    skeg: [-9, 7, .7],      // guess: from, to (metres from midships, + ahead) and depth under the hull. A long skeg, as on a tug that tows at sea
+    sideDrag: 0.85,         // tug models in tanks give 0.75-0.99
     bollardT: 63,           // sheet, continuous
     topKn: 12,              // sheet
     thrX: -12.35, thrZ: 2.45, thrDepth: 3.35, propD: 2.5, // positions guess; 250 cm read from the type name TCN 92/68-250
@@ -20,28 +22,40 @@
     asternFactor: 58 / 62,  // brochure from when she was Silex: 62 t ahead, 58 t astern (thrusters turned)
     reversePitch: 0.5,      // Kristian: about half of the thrust ahead (sources for nozzles say one third to three quarters)
     bowT: 3.4, bowX: 12, bowDepth: 1.7, // 220 kW from sheet, 0.15 N per W from a published formula
-    yawDrag: 1, skeg: 1, yawMass: .6, // how hard the water holds against turning: across the hull, from the skeg when moving, and the water that must turn with her. Florø = 1
-    gm: 1.8, kg: 4.0,       // guess
+    gm: 1.5, kg: 4.0,       // calculated from the hull with a guessed centre of gravity
+    line: { x: 17.3, z: .7, y: 5.0 }, // the two holes in her bow, one for each drum, each side of the stem: measured from Kristian's photo, within about 0.3 m
     windFront: 90, windSide: 220, windSideX: 1.5, windHeight: 4.5, // guess from photos
     pinsX: -15.35, pinsHeight: 1.3 // photo
   };
   /* VB Kinn, the tug Florø normally works with in Larvik (Kristian, 25 December 2026). Only what is said here is different from Florø. page = the company's own page about her, read the same day: ASD, 34.3 x 11 m, draught 4.5 m, 470 GT, 5060 BHP, 73 t, 12 knots, built 2001 */
-  const KINN = { bollardT: 73, beam: 11, draught: 4.5, topKn: 12, /* page */ massT: 875, lengthWl: 32.2, sideDraught: 4.1, /* Florø's guesses, made smaller as length x beam x draught is */
+  const KINN = { bollardT: 73, beam: 11, draught: 4.5, topKn: 12, /* sheet */ massT: 780, lengthWl: 32.2, hullT: 3.8, skeg: [-1, 9, .6], gm: 1.7,
+    /* these four are guesses. The sheet's 4.5 m is taken as the depth down to the thrusters, as on most harbour tugs, so the hull is shallower and she weighs less. A short skeg well forward, as Falcon has. A photo of her in dry dock settles it */
+    line: { x: 15.5, z: 0, y: 4.6 }, /* waits for Kristian: the photo shows a closed staple right at the stem */
     /* Kristian, 25 December 2026: they are very different animals. Kinn is built as a harbour tug that can do towing: a hull made to be quicker, so she can be swung a lot faster round, and quicker thrusters, his guess is about 8 s for 180 degrees.
        Clutched in, with no more power added, she gives 30 tonnes. Before that she has "slure gir", a slipping clutch. But when manoeuvring in to a vessel at speed you cannot clutch out, because you would lose control: "when you're in, you're in".
        So her propellers have fixed blades (30 t at no power means that): the handle sets how fast they turn and never pushes backwards. The maker of such thrusters (Kongsberg, integrated slipping clutch) says the same: engine at idle and the clutch slipping at the bottom of the handle, the clutch in above that.
        A slow propeller that moves fast through the water hardly pushes, so the loss of control on the slip comes by itself and is not written in anywhere */
-    turnRateDeg: 22.5, idle: 30 / 73, /* Kristian */ clutchS: 2, /* guess: seconds to clutch in */ yawDrag: .55, skeg: .6, yawMass: .4 /* guesses, chosen so that she comes round clearly faster than Florø: ask him how much */ };
+    turnRateDeg: 22.5, idle: 30 / 73, /* Kristian */ clutchS: 2, /* guess: seconds to clutch in */ };
   const table = (t, x) => { if (x <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const [a, b] = t[i - 1], [c, d] = t[i]; return b + (d - b) * (x - a) / (c - a); } return t[t.length - 1][1]; };
   // share of bollard pull left when moving along with the thrust, knots (ideal curve lowered towards 12 kn)
   const FADE = [[-3, 1.04], [0, 1], [2, .9], [4, .8], [6, .71], [8, .62], [10, .53], [12, .45], [15, .3]], SLOW = [...FADE, [21, 0], [30, -.35]]; // SLOW: also for a propeller that turns slower than the water wants it to. It then holds her back
   const wrap = a => { a %= 2 * Math.PI; return a > Math.PI ? a - 2 * Math.PI : a < -Math.PI ? a + 2 * Math.PI : a; };
 
+  /* The hull in strips from stern to bow: how deep each one is (hull, and hull with skeg). Everything the water does to hold her comes from this shape.
+     Moving ahead with a little sideways, a strip pushes as the square of its depth, but only where the hull gets deeper on the way aft: behind the deepest place the water lets go. That gives a side force (Y) and a turning effect (N) per m/s of sideways speed.
+     Checked on a model test of a 28 m tug (Piaggio, Genoa 2020). Side force and turning effect come out within about a fifth of what was measured there. Holding against turning (R) is right when she turns slowly, but a tug that swings fast is held about 1.7 times harder in the model tests (and 1.8 in another set, TU Delft) */
+  function hull(p) { const n = 40, L = p.lengthWl, dx = L / n, l2 = L / 2, c = p.cut, X = [], TT = [], HH = [];
+    for (let i = 0; i < n; i++) { const x = (i + .5) * dx - l2, xb = c.bow * l2; const t = p.hullT * (x < c.aft ? 1 - c.aftEnd * ((c.aft - x) / (c.aft + l2)) ** c.aftPow : x > xb ? 1 - ((x - xb) / (l2 - xb)) ** c.bowPow : 1), g = p.skeg || [0, 0, 0], h = Math.max(0, Math.min(dx, x + dx / 2 - g[0], g[1] - x + dx / 2)) / dx * g[2]; X.push(x); TT.push(t); HH.push(t + h); }
+    const way = dir => { const a = HH.map(t => .5 * Math.PI * RHO * .9 * t * t), top = Math.max(...a) * .999, ix = X.map((_, i) => dir > 0 ? n - 1 - i : i), end = ix.filter(i => a[i] >= top).pop(); let Y = 0, N = 0, R = 0, was = 0;
+      for (const i of ix) { const x = X[i] + dir * dx / 2, d = Math.max(0, a[i] - was); was += d; Y += d; N += d * x; R += d * x * x - dir * was * X[i] * dx; if (i === end) break; } return { Y, N, R: R * 1.7 }; };
+    return { n, dx, X, T: TT, H: HH, ahead: way(1), astern: way(-1), deep: Math.max(...HH), mz: MZ * HH.reduce((q, t) => q + t * t * dx, 0), jz: JZ * HH.reduce((q, t, i) => q + t * t * X[i] ** 2 * dx, 0) }; }
+  const MZ = 1590, JZ = 610; // water that must move with her, sideways and turning: goes as depth squared. Set so that the model tug gets what was measured on her: .54 of her weight, and .19 of her own turning inertia
+
   function make(over) {
-    const p = Object.assign({}, FLORO, over), m = p.massT * 1000, L = p.lengthWl, mx = .05 * m, mz = .9 * m, Iz = m * (.25 * L) ** 2, Jz = p.yawMass * Iz;
+    const p = Object.assign({}, FLORO, over), m = p.massT * 1000, L = p.lengthWl, H = hull(p), mx = .15 * m, mz = H.mz, Iz = m * (.25 * L) ** 2, Jz = H.jz;
     const full = p.bollardT * 1000 * G, top = p.topKn * KN, atTop = full * table(FADE, p.topKn), a = 2500, b = (atTop - a * top * top) / top ** 6; // resistance meets thrust exactly at top speed
     const C = .373 + .023 * p.beam / p.draught - .043 * L / 100, rollT = 2 * C * p.beam / Math.sqrt(p.gm), K = m * G * p.gm, Ir = K * (rollT / 2 / Math.PI) ** 2, Br = 2 * .08 * Math.sqrt(K * Ir), below = p.draught - p.kg; // centre of gravity this far below the water
-    return { p, m, L, mx, mz, Iz, Jz, full, a, b, rollT, K, Ir, Br, below };
+    return { p, m, L, mx, mz, Iz, Jz, H, gml: .6 * L, full, a, b, rollT, K, Ir, Br, below };
   }
   const start = () => ({ t: 0, X: 0, Z: 0, h: 0, u: 0, v: 0, r: 0, heel: 0, hr: 0, thr: [{ a: 0, f: 0 }, { a: 0, f: 0 }], bow: 0, cl: 1, out: {} });
   // righting lever: straight line at first, gone at 70 degrees. A guess until we have the stability book
@@ -73,12 +87,14 @@
       const A = Math.PI * p.propD ** 2 / 4, vn = -(wu - wr * z) * sz + (wv + wr * p.thrX) * cx, along = Math.max(0, va * KN), w = .5 * (along + Math.sqrt(along * along + 2 * Math.max(0, f) / (RHO * A))), g = -RHO * A * w * vn; add(-g * sz, g * cx, p.thrX, z, -p.thrDepth); });
     s.bow += (c.bow - s.bow) * (1 - Math.exp(-dt / 1.5)); const fb = p.bowT * 1000 * G * s.bow * Math.max(.15, 1 - .13 * Math.abs(wu) / KN); add(0, fb, p.bowX, 0, -p.bowDepth);
     F[0] += resist(k, wu);
-    const n = 20, dx = k.L / n; let side = 0; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - k.L / 2, q = wv + x * wr, f = -.5 * RHO * p.sideDraught * p.sideDrag * q * Math.abs(q) * dx; side += f; F[1] += f; F[2] += x * f * p.yawDrag; }
-    const au = Math.abs(wu), lift = -.5 * RHO * k.L * p.sideDraught * .55 * au * wv; F[1] += lift; F[2] += lift * (wu >= 0 ? -5 : 5) - .5 * RHO * p.sideDraught * k.L ** 3 * .055 * p.skeg * au * wr; // hull and skeg steady her when moving
-    F[3] += (side + lift) * (k.below - .5 * p.sideDraught);
+    let side = 0; const { H } = k; for (let i = 0; i < H.n; i++) { const x = H.X[i], q = wv + x * wr, f = -.5 * RHO * H.H[i] * p.sideDrag * q * Math.abs(q) * H.dx; side += f; F[1] += f; F[2] += x * f; F[3] += f * (k.below - .5 * H.H[i]); }
+    /* moving ahead or astern. The turning effect of the water that must follow her (mz - mx) is counted further down, so here only what is over */
+    const au = Math.abs(wu), W = wu >= 0 ? H.ahead : H.astern, lift = -W.Y * au * wv; F[0] += .14 * W.Y * wv * wv * Math.sign(wu); F[1] += lift; F[2] += -W.N * au * wv + (k.mz - k.mx) * wu * wv - W.R * au * wr / 1.7 * (1 + Math.min(.7, Math.abs(wr) * k.L / Math.max(.1, au))); F[3] += lift * (k.below - .65 * H.deep);
     // wind over the deck: true wind minus her own movement (over ground, so the current counts)
     if (env.wind > 0) { const W = env.windFrom + Math.PI, gx = s.u + env.current * Math.cos(env.currentTo - s.h), gz_ = s.v + env.current * Math.sin(env.currentTo - s.h), ax = env.wind * Math.cos(W - s.h) - gx, az = env.wind * Math.sin(W - s.h) - gz_, q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .65 * p.windFront, q * az * .9 * p.windSide, p.windSideX, 0, p.windHeight); }
-    for (const q of pull ? [].concat(pull) : []) if (q.n > 0) add(q.n * Math.cos(q.dir), q.n * Math.sin(q.dir), q.x, q.z || 0, q.y);
+    let bend = 0, lift_ = 0; for (const q of pull ? [].concat(pull) : []) { if (q.n > 0) add(q.n * Math.cos(q.dir), q.n * Math.sin(q.dir), q.x, q.z || 0, q.y); if (q.n > 0) bend -= q.n * Math.cos(q.dir) * (q.y + k.below); if (q.up) { lift_ += q.up; bend += q.up * q.x; F[3] -= q.up * ((q.z || 0) * Math.cos(s.heel) + (q.y + k.below) * Math.sin(s.heel)); } }
+    // the line also lifts, and pulls high up: her bow goes up or down a little. Weight times arm lengthwise, only for the eye
+    s.thr.forEach((q, i) => { bend += T[i] * Math.cos(q.a) * (q.f < 0 ? -1 : 1) * (p.thrDepth - k.below); }); bend += resist(k, wu) * (.5 * p.hullT - k.below); const ease = Math.min(1, dt / 2); s.trim = (s.trim || 0) + (bend / (k.m * G * k.gml) - (s.trim || 0)) * ease; s.rise = (s.rise || 0) + (lift_ / (RHO * G * .82 * k.L * p.beam) - (s.rise || 0)) * ease;
     const du = (F[0] + (k.m + k.mz) * s.v * s.r) / (k.m + k.mx), dv = (F[1] - (k.m + k.mx) * s.u * s.r) / (k.m + k.mz), dr = (F[2] - (k.mz - k.mx) * wu * wv) / (k.Iz + k.Jz);
     s.u += du * dt; s.v += dv * dt; s.r += dr * dt;
     s.hr += (F[3] - k.m * G * gz(k, s.heel) - k.Br * s.hr) / k.Ir * dt; s.heel += s.hr * dt;

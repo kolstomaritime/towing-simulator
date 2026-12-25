@@ -51,6 +51,7 @@
   function wallC(g, d) { const f = T => { if (g <= GAP[1]) return T[1]; for (let i = 2; i < GAP.length; i++) if (g < GAP[i]) return T[i - 1] + (T[i] - T[i - 1]) * (g - GAP[i - 1]) / (GAP[i] - GAP[i - 1]); return 0; }, a = 1 / Math.max(11, Math.min(50, d)), [A, B, C] = WALL.map(([q, T]) => [1 / q, f(T)]); const v = a < B[0] ? A[1] + (B[1] - A[1]) * (a - A[0]) / (B[0] - A[0]) : B[1] + (C[1] - B[1]) * (a - B[0]) / (C[0] - B[0]); return v * Math.min(1, Math.max(0, g)); } // tank tests: strongest at about 1 m, half at 0.5 m, gone when they touch
   /* What the water does to a tug. s: tug, k: tug data, side: function(x forward on the ship) = her half breadth. mem: kept between steps.
      Returns the water's movement along the tug (u ahead, v to starboard, r turning, in the tug's axes) and the extra push {X, Z, N}, and the pull at bow and stern for showing */
+  const CLOSE = .28; // the full calculation of both hulls turns her this much harder than this short one, about the same at every place it was tried
   const NS = 9, tx = i => (i / (NS - 1) - .5), sm = {}, sa = {}, sb = {};
   function onTug(F, s, k, q, side, depth, mem, dt) { const L = k.L, V = k.m / RHO, c = Math.cos(s.h), d = Math.sin(s.h), out = { u: 0, v: 0, r: 0, X: 0, Z: 0, N: 0, bow: 0, stern: 0, side: 0, turn: 0, gap: 99, near: false }; if (F.still || Math.hypot(s.X - q.X, s.Z - q.Z) > 170) { mem.g = null; return out; }
     let W = 0, gx = 0, gy = 0, sx = 0, sxx = 0, uy = 0, vy = 0, uxx = 0, vxx = 0; const e = 1, a11 = k.mx, a22 = k.mz, rel = Math.cos(s.h - q.h), par = Math.max(0, (Math.abs(rel) - .7) / .3) ** 1, wx = s.u, Fz = [];
@@ -61,7 +62,7 @@
     gx = gx / W; gy = gy / W; uy /= W; vy /= W; uxx /= W; vxx /= W; out.u = gx; out.v = gy; out.r = sx / sxx; const ax = s.u - gx, ay = s.v - gy;
     out.X -= a11 * ax * uxx + a22 * ay * vxx; out.Z -= a11 * ax * uy + a22 * ay * vy; // slope of the flow
     if (mem.g && dt > 0) { const f = Math.min(1, dt / .5); mem.a[0] += ((gx - mem.g[0]) / dt - mem.a[0]) * f; mem.a[1] += ((gy - mem.g[1]) / dt - mem.a[1]) * f; } else mem.a = [0, 0]; mem.g = [gx, gy]; out.X += a11 * mem.a[0]; out.Z += a22 * mem.a[1];
-    let turn = out.N - (k.mz - k.mx) * (ax * ay - s.u * s.v), all = out.Z;
+    let turn = out.N - (k.mz - k.mx) * (ax * ay - s.u * s.v), all = out.Z; { const more = CLOSE * par * turn; out.N += more; turn += more; }
     /* The sudden turn near the stem. MARIN's calculation for the Fairplay 22 report and old tank tests turn the tug's bow IN there, ours turns it out. Off unless mem.flip.
        Size and place from MARIN (775 kNm at 6 knots, 30 m between centrelines, 225 m ship), moved to this ship by length: our own fitting, uncertain */
     if (mem.flip && par > 0) { const lx = (s.X - q.X) * F.c + (s.Z - q.Z) * F.s, ly = -(s.X - q.X) * F.s + (s.Z - q.Z) * F.c, st = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, b = st(lx, 48, 62) * (1 - st(lx, 80, 96)) * par, want = -775e3 * Math.sign(ly) * Math.sign(rel) * (ax / 3.087) ** 2 * (30 / Math.max(18, Math.abs(ly))) ** 1.4, more = b * (want - turn); out.N += more; turn += more; }

@@ -109,6 +109,8 @@
     // under water (guessed): two steerable thrusters in nozzles and a skeg
     for (const s of [1, -1]) { b.add(steel, new T.CylinderGeometry(1.28, 1.12, 1.15, 26, 1, true), m(5.2), -3.35, s * 2.45, 0, 0, Math.PI / 2); b.cyl(steel, .42, 1.6, m(5.2), -1.9, s * 2.45).cyl(steel, .3, 1.5, m(5.35), -3.35, s * 2.45, 0, 0, Math.PI / 2); for (let i = 0; i < 4; i++) b.box(yellow, .09, 1.02, .42, m(5.1), -3.35 + .55 * Math.cos(i * Math.PI / 2), s * 2.45 + .55 * Math.sin(i * Math.PI / 2), i * Math.PI / 2, .5, 0); }
     b.wedge(boot, -3.55, [m(9.5), m(17), .22], -2.2, [m(6.5), m(18), .3]);
+    // the two holes in Florø's bow, one for each drum of the winch (Kristian, 25 December 2026; places measured from his photo)
+    if (!kinn) for (const s of [1, -1]) { const g = r => (r ? new T.TorusGeometry(.24, .07, 8, 20) : new T.SphereGeometry(.24, 16, 8)).scale(1.45, 1, r ? 1 : .12), at = [17.36, 5.0, s * .72, 0, Math.PI / 2 - s * .3, 0]; b.add(steel, g(1), ...at).add(black, g(0), ...at); }
     b.done();
     // name on bow and stern, both sides, laid on the plating
     const name = (lines, h, d, y) => { const t = text(lines, h); for (const s of [1, -1]) { const n = 10, p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (const j of [0, 1]) { const f = i / n, dd = d + (f - .5) * t.w, yy = y + (j - .5) * t.h; p.push(m(place(dd, yy)), yy, s * (half(dd, yy) + .05)); uv.push(s > 0 ? f : 1 - f, j); if (i && j) { const a = i * 2; s > 0 ? ix.push(a - 2, a, a - 1, a - 1, a, a + 1) : ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); g.add(new T.Mesh(q, t.mat)); } };

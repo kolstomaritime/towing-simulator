@@ -1,5 +1,5 @@
 {
- "version": "0.20.0",
- "sha256": "8a965772a8101e3ee7cfbd5366e3a8852f43d0a4cec23fc24ccdb1af699365f1",
- "notes": "Kinn is her own animal now: quicker hull, thrusters half round in 8 seconds, and a clutch that gives 30 tonnes the moment it is in. Clutch in and out with the button, K, or both sticks pressed in. You can take Kinn in the exercises and in free mode too."
+ "version": "0.21.0",
+ "sha256": "da974d92bfb2d9c913f4b554eaca79a63d7f800b6af9f452018dfbd9e193377e",
+ "notes": "Real hull shapes for Florø and Kinn: every strip of the hull and the skeg holds the water by its own depth, checked against measured tugs. Florø comes round quicker than before and has more weight in the swing, and Kinn stops a swing in half the time. Florø's line goes out of the right hole in the bow, at the right height, and it lifts and heels her."
 }

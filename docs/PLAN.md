@@ -78,6 +78,15 @@ They are very different animals (Kristian, the same evening). Kinn is built as a
 
 **Later, SITAWARE:** stop the picture without warning and ask what he knows: who is behind, how the thrusters stand, how much line is on the water, whether she gains on him. Then show how it really was. To be agreed with Kristian.
 
+**The fleet (from 25 December 2026).** One set of calculations for all five boats. They differ only by shape, weight, thrusters and where the line leaves.
+1. *Done in 0.21.0:* Florø and Kinn. The hull in 40 strips, each as deep as the hull and skeg are there. Side force, turning, holding against turning and the water that follows her all come from that. No factor says "quicker" any more. Tested against a tank model (28 m) and sea trials (32 m, 900 t) in Piaggio's thesis, and the tug Waka Kume (TAIC 00-211): turning rate, circle and heel fit. She drifts more in a hard turn than the real one did (50 degrees against 29 to 36), and Waka Kume comes round in 15 s where 12 was measured.
+   The line leaves Florø from two holes in the bow (17.3 m ahead of midships, 0.7 m to each side, 5.0 m above water, from Kristian's photo). It heels and lifts by weight times arm. On the ship it now lies at the height where it is drawn (5.8 m): before, it was reckoned 6 m above the tug's bow, which was wrong
+   Beside a moving ship she is turned as hard as the full calculation of both hulls says: typical miss 51 kNm, was 80
+   Guesses to replace: weight, skeg and depth of the hull on both, the shape of the bottom (borrowed from the drawing of VB Norwegian Falcon), Kinn's place for the line
+2. VB Sløvåg / VB Årdal: the first tractor. Line out through the closed window aft. Should come into line from any side in normal use, by the arms alone. Never written as "cannot be girted"
+3. VB Norwegian Falcon, from her own drawing
+4. All five in 3D, same paint, told apart by shape. No logo
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**
