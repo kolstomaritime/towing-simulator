@@ -2,7 +2,7 @@
 
 A Windows program for towing with VB Florø: free play, "what if" and training.
 
-**Status:** 24 December 2026. The 3D model of the tug and test benches 1 (tow wire) and 2 (the tug alone) are in place.
+**Status:** 25 December 2026. Tow wire, tug alone, approach to a barge, under tow in waves, Larvik with a container feeder, exercises and free mode are in place, and run in one Windows program.
 
 ## In this repository
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
@@ -18,6 +18,8 @@ A Windows program for towing with VB Florø: free play, "what if" and training.
 - `app/water.js` – the water a moving ship pushes and sucks, and what it does to a tug. `app/water_view.js` draws it. Run `node lab/water_answers.js` after every change
 - `app/drill.js` – the exercises beside her, past the shoulder and past the quarter. Run `node lab/drill_answers.js` after every change
 - `app/free.js` – free mode, `app/force_view.js` – the arrows and the point she turns about. Run `node lab/free_answers.js` after every change
+- `app/float.js` – what waves do to a vessel. Run `node lab/sea_answers.js` after every change
+- `app/world_view.js` – sky, light, water, wash and wake for every page
 - `lab/harbour.html` – test bench 5: a container feeder in and out of Larvik with one or two tugs. `app/ship_physics.js` is the ship, the harbour, the tugs that follow orders and the pilot. `app/larvik.js` is the harbour, traced from Kartverket's map (© Kartverket, CC BY 4.0). Run `node lab/harbour_answers.js` after every change
 - `docs/PLAN.md` – the plan
 - `app/three.js` – the 3D library (three.js, MIT licence)

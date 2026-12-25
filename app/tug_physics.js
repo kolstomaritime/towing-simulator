@@ -46,7 +46,7 @@
   const STILL = { u: 0, v: 0, r: 0, X: 0, Z: 0, N: 0 };
   function step(s, k, c, env, dt, pull) {
     const w0 = s.flow || STILL, wu = s.u - w0.u, wv = s.v - w0.v, wr = s.r - w0.r; // her movement through the water, when a ship close by moves the water (app/water.js)
-    const { p } = k, F = [w0.X, w0.Z, w0.N, 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
+    const { p } = k, F = [w0.X, w0.Z, w0.N, w0.K || 0], add = (fx, fz, x, z, y) => { F[0] += fx; F[1] += fz; F[2] += x * fz - z * fx; F[3] += fz * (y + k.below); }; // y = height above water
     const cm = [c.port, c.stbd], T = [];
     s.thr.forEach((q, i) => { const w = wrap(cm[i].a - q.a), mxr = p.turnRateDeg * D * dt; q.a = wrap(q.a + Math.max(-mxr, Math.min(mxr, w))); const pr = p.pitchRate * dt; q.f += Math.max(-pr, Math.min(pr, cm[i].f - q.f)); });
     s.thr.forEach((q, i) => { const z = i ? p.thrZ : -p.thrZ, back = q.f < 0 ? -1 : 1, cx = Math.cos(q.a) * back, sz = Math.sin(q.a) * back, va = ((wu - wr * z) * cx + (wv + wr * p.thrX) * sz) / KN; let f = k.full / 2 * Math.abs(q.f) * (back < 0 ? p.reversePitch : 1) * table(FADE, va) * (cx < 0 ? 1 - (1 - p.asternFactor) * -cx : 1);

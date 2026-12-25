@@ -21,16 +21,18 @@
   // how much the measured table counts: fully at ordinary drift, not at all when she lies across or is nearly still. There the strips along the hull take over
   const tableShare = (k, b) => { const U = Math.hypot(b.u, b.v); if (U < .05 || b.u <= 0) return 0; const c = (x, a, e) => Math.max(0, Math.min(1, (e - x) / (e - a))); return c(Math.atan2(Math.abs(b.v), b.u) * 180 / Math.PI, 45, 65) * c(Math.abs(b.r) * k.p.length / U, .9, 1.4); };
   // F: list of {fx, fz, x, z}: force in the picture's directions, place in the barge's own axes. skeg: 0 none, 1 two skegs
+  const STILL = { u: 0, v: 0, r: 0, X: 0, Z: 0, N: 0 }; // b.flow: the water's own movement and push, from waves (app/float.js)
   function step(b, k, F, env, dt, skeg = 0) {
-    const { p } = k; let X = 0, Z = 0, N = 0; const add = (fx, fz, x, z) => { X += fx; Z += fz; N += x * fz - z * fx; };
+    const { p } = k, f0 = b.flow || STILL, q = { u: b.u - f0.u, v: b.v - f0.v, r: b.r - f0.r }; let X = f0.X, Z = f0.Z, N = f0.N; // q: how she moves through the water
+    const add = (fx, fz, x, z) => { X += fx; Z += fz; N += x * fz - z * fx; };
     for (const f of F) { const [a, c] = turn(f.fx, f.fz, -b.h); add(a, c, f.x, f.z); }
-    const w = tableShare(k, b); X -= (1 - w) * ahead(k, b.u) + 400 * b.u;
-    if (w) { const L = p.length, U = Math.hypot(b.u, b.v), v = b.v / U, r = b.r * L / U, q = w * .5 * RHO * L * p.draught * U * U, h = n => HULL[n][0] + (HULL[n][1] - HULL[n][0]) * skeg;
-      X += q * (h('uu') + h('vv') * v * v + h('vr') * v * r + h('rr') * r * r); Z += q * (h('Yv') * v + h('Yr') * r + h('Yvvv') * v ** 3 + h('Yvvr') * v * v * r + h('Yvrr') * v * r * r + h('Yrrr') * r ** 3);
-      N += q * L * (h('Nv') * v + h('Nr') * r + h('Nvvv') * v ** 3 + h('Nvvr') * v * v * r + h('Nvrr') * v * r * r + h('Nrrr') * r ** 3) + w * (k.mz - k.mx) * b.u * b.v; } // the table already holds the turning moment from added mass
-    const n = 16, dx = p.length / n; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - p.length / 2, q = b.v + x * b.r; add(0, -(1 - w) * .5 * RHO * p.sideDrag * p.draught * dx * q * Math.abs(q), x, 0); }
+    const w = tableShare(k, q); X -= (1 - w) * ahead(k, q.u) + 400 * q.u;
+    if (w) { const L = p.length, U = Math.hypot(q.u, q.v), v = q.v / U, r = q.r * L / U, e = w * .5 * RHO * L * p.draught * U * U, h = n => HULL[n][0] + (HULL[n][1] - HULL[n][0]) * skeg;
+      X += e * (h('uu') + h('vv') * v * v + h('vr') * v * r + h('rr') * r * r); Z += e * (h('Yv') * v + h('Yr') * r + h('Yvvv') * v ** 3 + h('Yvvr') * v * v * r + h('Yvrr') * v * r * r + h('Yrrr') * r ** 3);
+      N += e * L * (h('Nv') * v + h('Nr') * r + h('Nvvv') * v ** 3 + h('Nvvr') * v * v * r + h('Nvrr') * v * r * r + h('Nrrr') * r ** 3) + w * (k.mz - k.mx) * q.u * q.v; } // the table already holds the turning moment from added mass
+    const n = 16, dx = p.length / n; for (let i = 0; i < n; i++) { const x = (i + .5) * dx - p.length / 2, y = q.v + x * q.r; add(0, -(1 - w) * .5 * RHO * p.sideDrag * p.draught * dx * y * Math.abs(y), x, 0); }
     if (env.wind > 0) { const W = env.windFrom + Math.PI, ax = env.wind * Math.cos(W - b.h) - b.u - env.current * Math.cos(env.currentTo - b.h), az = env.wind * Math.sin(W - b.h) - b.v - env.current * Math.sin(env.currentTo - b.h), q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .8 * p.windFront, q * az * .95 * p.windSide, p.windSideX, 0); }
-    b.u += (X + (k.m + k.mz) * b.v * b.r) / (k.m + k.mx) * dt; b.v += (Z - (k.m + k.mx) * b.u * b.r) / (k.m + k.mz) * dt; b.r += (N - (k.mz - k.mx) * b.u * b.v) / k.Iz * dt;
+    b.u += (X + (k.m + k.mz) * b.v * b.r) / (k.m + k.mx) * dt; b.v += (Z - (k.m + k.mx) * b.u * b.r) / (k.m + k.mz) * dt; b.r += (N - (k.mz - k.mx) * q.u * q.v) / k.Iz * dt;
     b.h += b.r * dt; const [vx, vz] = turn(b.u, b.v, b.h); b.X += (vx + env.current * Math.cos(env.currentTo)) * dt; b.Z += (vz + env.current * Math.sin(env.currentTo)) * dt; return b;
   }
   // tug outline seen from above, metres from midships

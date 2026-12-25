@@ -2,7 +2,7 @@
    The wire is the method of lab/physics_core.js (masses and springs, whole line solved in one go) with 3x3 blocks. */
 (function () {
   'use strict';
-  const N = typeof module !== 'undefined', T = N ? require('./tug_physics.js') : window.TUG, B = N ? require('./barge_physics.js') : window.BARGE, G = 9.80665, RHO = 1025;
+  const N = typeof module !== 'undefined', T = N ? require('./tug_physics.js') : window.TUG, B = N ? require('./barge_physics.js') : window.BARGE, F0 = N ? require('./float.js') : window.FLOAT, G = 9.80665, RHO = 1025;
   const GEAR = { d: .052, m: 11.1, w: 94.64, EA: 1.3e8, Cd: 1.6, Ct: .02, // 52 mm wire; EA is an estimate until his certificate says otherwise
     legL: 27, legEA: 2.73e8, legKg: 61.1 };                                // 52 mm chain, one leg. Its mass is put half at the joint
   class Wire3 {
@@ -36,14 +36,17 @@
   function make(opt) { return { k: T.make(), kb: B.make(opt && opt.barge), opt: Object.assign({ L: 400, single: false, skeg: 0, spread: 8, kn: 5, h0: 0 }, opt) }; }
   function start(o) { const { k, kb, opt } = o, s = T.start(), U = opt.kn * T.KN, HH = Math.max(3e4, B.ahead(kb, U)); const w = new Wire3(opt.L, opt.n || 30, opt.gear), span = w.hang([TUGX, 0, 0], HH), bx = TUGX - span - (opt.single ? 0 : Math.sqrt(GEAR.legL ** 2 - opt.spread ** 2)) - kb.p.length / 2 * Math.cos(opt.h0) + (opt.single ? 0 : opt.spread * Math.abs(Math.sin(opt.h0))), b = B.start(bx, -kb.p.length / 2 * Math.sin(opt.h0), opt.h0); s.u = U; b.u = U * Math.cos(opt.h0); b.v = -U * Math.sin(opt.h0); // turned, but with the bow behind the tug and the chains just slack
     for (let i = 0; i <= w.n; i++) w.v[3 * i] = U; return { s, b, w, t: 0, want: opt.L }; }
-  function at(q, x, z) { const [a, c] = B.turn(x, z, q.h), [vx, vz] = B.speedAt(q, x, z); return { p: [q.X + a, 0, q.Z + c], v: [vx, 0, vz] }; }
+  // a point fixed to a vessel. f: how she lies in the waves (float.js), or nothing in calm water
+  function at(q, x, z, f, roll, rate) { const [a, c] = B.turn(x, z, q.h), [vx, vz] = B.speedAt(q, x, z), y = f ? F0.lift(f, x, z, roll, rate) : [0, 0]; return { p: [q.X + a, y[0], q.Z + c], v: [vx, y[1], vz] }; }
   function step(o, q, c, env, h = H) {
-    const { k, kb, opt } = o, { s, b, w } = q, L2 = kb.p.length / 2; if (w.L !== q.want) w.L += Math.max(-.5 * h, Math.min(.5 * h, q.want - w.L)); // winch half a metre a second, spread over the whole wire
-    const A = at(s, TUGX, 0), fair = opt.single ? [at(b, L2, 0)] : [at(b, L2, -opt.spread), at(b, L2, opt.spread)]; w.step(h, A, opt.single ? fair[0] : { legs: fair });
+    const { k, kb, opt } = o, { s, b, w } = q, L2 = kb.p.length / 2, sea = q.sea && q.sea.length ? q.sea : null;
+    // the water is looked at 60 times a second, and in between it is taken as unchanged
+    if (sea) { if (!q.fs) { q.ft = F0.tug(k); q.fb = F0.barge(kb); q.fs = F0.start(); q.fl = F0.start(); q.nextLook = 0; q.seaAt = q.t; /* a new sea builds up over 25 seconds */ } if (q.t >= q.nextLook) { q.nextLook = q.t + 1 / 60 - 1e-6; const amp = q.amp = Math.min(1, (q.t - q.seaAt) / 25); s.flow = F0.look(q.ft, q.fs, s, sea, q.t, { x: k.m + k.mx, z: k.m + k.mz, n: k.Iz + k.Jz }, s.heel, s.hr, amp); b.flow = F0.look(q.fb, q.fl, b, sea, q.t, { x: kb.m + kb.mx, z: kb.m + kb.mz, n: kb.Iz }, q.fl.r, 0, amp); } } else if (q.fs) { q.fs = null; s.flow = b.flow = null; } if (w.L !== q.want) w.L += Math.max(-.5 * h, Math.min(.5 * h, q.want - w.L)); // winch half a metre a second, spread over the whole wire
+    const A = at(s, TUGX, 0, q.fs, s.heel, s.hr), fair = opt.single ? [at(b, L2, 0, q.fl)] : [at(b, L2, -opt.spread, q.fl), at(b, L2, opt.spread, q.fl)]; w.step(h, A, opt.single ? fair[0] : { legs: fair });
     const dx = w.p[3] - w.p[0], dz = w.p[5] - w.p[2], d = Math.hypot(dx, w.p[4] - w.p[1], dz), hz = Math.hypot(dx, dz), t = w.T[0]; q.pull = t; const pull = { n: t * hz / d, dir: Math.atan2(dz, dx) - s.h, x: TUGX, z: 0, y: k.p.pinsHeight };
-    const F = [], n = 3 * w.n; const on = (Q, P0, f, z) => { const X = P0[0] - Q.p[0], Y = P0[1] - Q.p[1], Z = P0[2] - Q.p[2], l = Math.hypot(X, Y, Z); F.push({ fx: f * X / l, fz: f * Z / l, x: L2, z }); };
+    const load = { y: 0, p: 0, r: 0 }, F = [], n = 3 * w.n; const on = (Q, P0, f, z) => { const X = P0[0] - Q.p[0], Y = P0[1] - Q.p[1], Z = P0[2] - Q.p[2], l = Math.hypot(X, Y, Z); load.y += f * Y / l; load.p += f * Y / l * L2; load.r -= f * Y / l * z; F.push({ fx: f * X / l, fz: f * Z / l, x: L2, z }); };
     if (opt.single) on(fair[0], [w.p[n - 3], w.p[n - 2], w.p[n - 1]], w.T[w.n - 1], 0); else fair.forEach((Q, i) => on(Q, [w.p[n], w.p[n + 1], w.p[n + 2]], w.leg[i], i ? opt.spread : -opt.spread));
-    q.F = F; T.step(s, k, c, env, h, pull); B.step(b, kb, F, env, h, opt.skeg); q.t += h; return q;
+    q.F = F; T.step(s, k, c, env, h, pull); B.step(b, kb, F, env, h, opt.skeg); if (q.fs) { const up = t * (w.p[4] - w.p[1]) / d; F0.step(q.ft, q.fs, h, { y: up, p: up * TUGX, r: 0 }); F0.step(q.fb, q.fl, h, load); } q.t += h; return q;
   }
   // how far out to the side the barge is, seen from the tug along the way she is heading (degrees), and how the barge herself is turned
   const sheer = q => { const A = at(q.s, TUGX, 0), dx = A.p[0] - q.b.X, dz = A.p[2] - q.b.Z; return { off: T.wrap(Math.atan2(dz, dx) - q.s.h), yaw: T.wrap(q.b.h - q.s.h) }; };

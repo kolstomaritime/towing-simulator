@@ -42,10 +42,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
   <label for="wd">Wind from (000° is up) <output id="owd"></output></label><input type="range" id="wd" min="0" max="345" step="15" value="90">
   <label for="c">Current, setting to starboard at start <output id="oc"></output></label><input type="range" id="c" min="0" max="3" step="0.1" value="0">
   <label for="pl">Sideways pull at the towing pins, to port <output id="opl"></output></label><input type="range" id="pl" min="0" max="60" step="1" value="0"></div>
+  <div><h2>Sea and light</h2><label for="hs">Wave height <output id="ohs"></output></label><input type="range" id="hs" min="0" max="4" step="0.25" value="0">
+<label for="tp">Time between waves <output id="otp"></output></label><input type="range" id="tp" min="4" max="14" step="1" value="6">
+<label for="hd">Waves from (000° is up) <output id="ohd"></output></label><input type="range" id="hd" min="0" max="345" step="15" value="60"><p class="soft" id="sharp" aria-live="polite"></p>
+  <div class="r" id="light" role="group" aria-label="Light" style="margin-top:8px"></div></div>
 </div>
 <section><h2>Trials she has just been through</h2><div class="sc"><table id="tb"></table></div>
 <p class="soft">The red ones have no answer yet. You know them from the bridge: tell me what is wrong, even if it is only “she stops quicker than that”.</p></section>
 <div id="note"><b>A test of our calculations, not of the real tug.</b> Weight, stability, thruster turning time and the hull under water are guesses until we have her papers. Do not use it to judge what she can take.</div>
 </main>
-<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/tug.js"></script><script src="../app/barge.js"></script><script src="tug_answers.js"></script><script src="tug_bench.js"></script>
+<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="physics_core.js"></script><script src="../app/float.js"></script><script src="../app/world_view.js"></script><script src="../app/tug.js"></script><script src="../app/barge.js"></script><script src="tug_answers.js"></script><script src="tug_bench.js"></script>
 </body></html>
