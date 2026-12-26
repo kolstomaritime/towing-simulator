@@ -1,19 +1,21 @@
 # Towing Simulator
 
-A Windows program for towing with VB Florø: free play, "what if" and training.
+A Windows program for towing with VB Florø and the four other boats: free play, "what if" and training.
 
-**Status:** 25 December 2026. Tow wire, tug alone, approach to a barge, under tow in waves, Larvik with a container feeder, exercises and free mode are in place, and run in one Windows program.
+**Status:** 26 December 2026. All five boats can be driven. Tow wire, tug alone, approach to a barge, under tow in waves, Larvik with a container feeder, exercises and free mode are in place, and run in one Windows program.
 
 ## In this repository
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
 - `app/tug.js` – the tug, built from numbers. The top of the file says what is measured, read from photos and guessed
-- `app/view.js` – the viewer
+- `app/fleet3d.js` – Kinn, Sløvåg, Årdal and Norwegian Falcon, built the same way
+- `app/view.js` – the viewer: look at all five boats
 - `shell/` – the Windows program. `app/version.json` holds the version. To send out an update: change the number and the notes there, run `node tools/pack.js`, and push. The program finds it in `updates/`
 - `lab/index.html` – test bench 1: the tow wire (open in a browser)
 - `lab/physics_core.js` – sea and wire physics. Run `node lab/known_answers.js` after every change
 - `lab/tug.html` – test bench 2: drive the tug alone. `app/tug_physics.js` is how she moves. Run `node lab/tug_answers.js` after every change
 - `app/wash.js` – the wash from thrusters as water on its way. Run `node lab/wash_answers.js` after every change
 - `lab/hull_answers.js` – the hull in strips against tugs that have been measured (tank model, sea trials). Run it after every change to a tug
+- `lab/fleet_answers.js` – the five boats are five different animals, and only because of where thrusters, line and skeg sit. Run it after every change to a tug
 - `app/gamepad.js` – game controller as the two handles. Run `node lab/gamepad_answers.js` after every change
 - `lab/approach.html` – test bench 3: come in stern first to a drifting barge and take her bridle. `app/barge_physics.js` is the barge, wash, lee and contact. Run `node lab/approach_answers.js` and `node lab/approach_helmsman.js` after every change
 - `lab/tow.html` – test bench 4: the barge under tow. `app/tow_physics.js` is the wire in 3D, the bridle and the tow. Run `node lab/tow_answers.js` after every change

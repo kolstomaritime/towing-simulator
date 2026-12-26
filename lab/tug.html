@@ -22,7 +22,7 @@ label{display:block;font-size:15px;color:var(--soft);margin-top:6px}output{float
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:6px 16px 6px 0;border-bottom:1px solid var(--line)}td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}.ask td:nth-child(4){color:var(--red);font-weight:600}.sc{overflow-x:auto}
 #note{margin-top:22px;border:2px solid var(--ink);padding:10px 16px}section{margin-top:28px}
 @media(max-width:980px){.g{grid-template-columns:minmax(0,1fr)}#st{justify-content:center}}@media(max-width:600px){.pad{width:150px;height:150px}#read{font-size:13px;padding:6px 10px}#read b{font-size:14px}#v h1{font-size:18px}}
-</style>
+#boat{font:600 15px "Segoe UI",system-ui,sans-serif;min-height:38px;width:100%;padding:0 8px;border-radius:5px}[hidden]{display:none!important}</style>
 </head>
 <body>
 <div id="v"><canvas id="cv" role="img" aria-label="VB Florø on calm water with a ten metre grid"></canvas><h1>VB Florø alone</h1><div id="msg" aria-live="polite"></div>
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 <div id="cam" class="r" role="group" aria-label="Where to look from"></div></div>
 <main>
 <div class="g">
-  <div><h2>Handles</h2><div id="st"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Port, <span id="l0"></span></figure><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Starboard, <span id="l1"></span></figure></div>
+  <div><h2>Boat</h2><select id="boat" aria-label="Which boat"></select><p class="soft" id="ab">Any power from nothing, both ways.</p><h2>Handles</h2><div id="st"><figure><canvas class="pad" id="p0" tabindex="0" role="application" aria-label="Port thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Port, <span id="l0"></span></figure><figure><canvas class="pad" id="p1" tabindex="0" role="application" aria-label="Starboard thruster handle. Arrow keys: left and right turn it, up and down change pitch"></canvas>Starboard, <span id="l1"></span></figure></div>
   <label for="bow">Bow thruster <output id="obow"></output></label><input type="range" id="bow" min="-1" max="1" step="0.05" value="0">
   <div class="r" id="both" role="group" aria-label="How the handles follow each other"></div>
   <p class="soft">Drag the dark ring to turn the handle. Drag the knob along it for pitch: forward for ahead, back for astern, middle is neutral. Red shows where the thruster and pitch really are.</p></div>
@@ -41,15 +41,15 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
   <label for="w">Wind <output id="ow"></output></label><input type="range" id="w" min="0" max="25" step="1" value="0">
   <label for="wd">Wind from (000° is up) <output id="owd"></output></label><input type="range" id="wd" min="0" max="345" step="15" value="90">
   <label for="c">Current, setting to starboard at start <output id="oc"></output></label><input type="range" id="c" min="0" max="3" step="0.1" value="0">
-  <label for="pl">Sideways pull at the towing pins, to port <output id="opl"></output></label><input type="range" id="pl" min="0" max="60" step="1" value="0"></div>
+  <label for="pl">Sideways pull on the line aft, to port <output id="opl"></output></label><input type="range" id="pl" min="0" max="60" step="1" value="0"></div>
   <div><h2>Sea and light</h2><label for="hs">Wave height <output id="ohs"></output></label><input type="range" id="hs" min="0" max="4" step="0.25" value="0">
 <label for="tp">Time between waves <output id="otp"></output></label><input type="range" id="tp" min="4" max="14" step="1" value="6">
 <label for="hd">Waves from (000° is up) <output id="ohd"></output></label><input type="range" id="hd" min="0" max="345" step="15" value="60"><p class="soft" id="sharp" aria-live="polite"></p>
   <div class="r" id="light" role="group" aria-label="Light" style="margin-top:8px"></div></div>
 </div>
-<section><h2>Trials she has just been through</h2><div class="sc"><table id="tb"></table></div>
+<section id="trials"><h2>Trials she has just been through</h2><div class="sc"><table id="tb"></table></div>
 <p class="soft">The red ones have no answer yet. You know them from the bridge: tell me what is wrong, even if it is only “she stops quicker than that”.</p></section>
 <div id="note"><b>A test of our calculations, not of the real tug.</b> Weight, stability, thruster turning time and the hull under water are guesses until we have her papers. Do not use it to judge what she can take.</div>
 </main>
-<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="physics_core.js"></script><script src="../app/float.js"></script><script src="../app/world_view.js"></script><script src="../app/surfaces.js"></script><script src="../app/tug.js"></script><script src="../app/barge.js"></script><script src="tug_answers.js"></script><script src="tug_bench.js"></script>
+<script src="../app/three.js"></script><script src="../app/tug_physics.js"></script><script src="../app/barge_physics.js"></script><script src="physics_core.js"></script><script src="../app/float.js"></script><script src="../app/world_view.js"></script><script src="../app/surfaces.js"></script><script src="../app/tug.js"></script><script src="../app/fleet3d.js"></script><script src="../app/barge.js"></script><script src="tug_answers.js"></script><script src="tug_bench.js"></script>
 </body></html>

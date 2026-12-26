@@ -83,9 +83,12 @@ They are very different animals (Kristian, the same evening). Kinn is built as a
    The line leaves Florø from two holes in the bow (17.3 m ahead of midships, 0.7 m to each side, 5.0 m above water, from Kristian's photo). It heels and lifts by weight times arm. On the ship it now lies at the height where it is drawn (5.8 m): before, it was reckoned 6 m above the tug's bow, which was wrong
    Beside a moving ship she is turned as hard as the full calculation of both hulls says: typical miss 51 kNm, was 80
    Guesses to replace: weight, skeg and depth of the hull on both, the shape of the bottom (borrowed from the drawing of VB Norwegian Falcon), Kinn's place for the line
-2. VB Sløvåg / VB Årdal: the first tractor. Line out through the closed window aft. Should come into line from any side in normal use, by the arms alone. Never written as "cannot be girted"
-3. VB Norwegian Falcon, from her own drawing
-4. All five in 3D, same paint, told apart by shape. No logo
+2. *Done in 0.23.0:* VB Sløvåg / VB Årdal, the first tractors. Line out through the closed window aft (5.3 m from the stern, opening about 1 m above deck: Kristian). She works with her stern to the ship. By the arms alone: 40 t from the side through the window heels her 27 degrees and she is in line after 8 s, with the line amidships she never comes into line and stays laid over, and 120 t takes her over in any case. Never written as "cannot be girted". Without the skeg she cannot hold a course
+   In at 20 degrees to a ship and then full power away: Florø, Kinn and Falcon throw the stern in and hit, Årdal gets clear. Nothing in the physics says so, only where the thrusters are
+   Guesses to replace: weight, GM, pitch or fixed propellers, thruster speed (taken as Florø's), one or two skegs, time once round (46 s), and how the wire goes from the winch to the window
+3. *Done in 0.23.0:* VB Norwegian Falcon, measured on her own drawing. Guesses: weight, GM, thruster make, clutched-in pull (12 t)
+4. *Done in 0.23.0:* All five in 3D, same paint, told apart by shape. No logo. Kinn is judged from one photo from ahead. Her line goes over the stem through the staple (16.2 m ahead of midships, 5.6 m up): read from the photo, not confirmed by Kristian
+5. Scissoring is not shown for the tractors, and "Line by your propeller" is not for them: nobody has told us how it is done, and the line is in the other end from the propellers
 
 ## Water (0.22.0, 26 December 2026)
 Built on the report "Water for the towing simulator". What is measured, calculated and guessed is said in each file.

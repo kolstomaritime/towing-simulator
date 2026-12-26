@@ -32,7 +32,7 @@
   /* VB Kinn, the tug Florø normally works with in Larvik (Kristian, 25 December 2026). Only what is said here is different from Florø. page = the company's own page about her, read the same day: ASD, 34.3 x 11 m, draught 4.5 m, 470 GT, 5060 BHP, 73 t, 12 knots, built 2001 */
   const KINN = { bollardT: 73, beam: 11, draught: 4.5, topKn: 12, /* sheet */ massT: 780, lengthWl: 32.2, hullT: 3.8, skeg: [-1, 9, .6], gm: 1.7,
     /* these four are guesses. The sheet's 4.5 m is taken as the depth down to the thrusters, as on most harbour tugs, so the hull is shallower and she weighs less. A short skeg well forward, as Falcon has. A photo of her in dry dock settles it */
-    line: { x: 15.5, z: 0, y: 4.6 }, /* waits for Kristian: the photo shows a closed staple right at the stem */
+    line: { x: 16.2, z: 0, y: 5.6 }, /* waits for Kristian: the photo shows a closed staple right at the stem */
     /* Kristian, 25 December 2026: they are very different animals. Kinn is built as a harbour tug that can do towing: a hull made to be quicker, so she can be swung a lot faster round, and quicker thrusters, his guess is about 8 s for 180 degrees.
        Clutched in, with no more power added, she gives 30 tonnes. Before that she has "slure gir", a slipping clutch. But when manoeuvring in to a vessel at speed you cannot clutch out, because you would lose control: "when you're in, you're in".
        So her propellers have fixed blades (30 t at no power means that): the handle sets how fast they turn and never pushes backwards. The maker of such thrusters (Kongsberg, integrated slipping clutch) says the same: engine at idle and the clutch slipping at the bottom of the handle, the clutch in above that.

@@ -51,7 +51,7 @@
   // height and upward speed of a point fixed to her: x forward, z starboard, y above the waterline
   const lift = (f, x, z, roll = f.r, rate = f.vr) => [f.y + f.p * x - roll * z, f.vy + f.vp * x - rate * z];
   /* The two we have. Tug: her weight on her own waterplane. Barge: a box; the added mass of a wide flat barge is large (pi B / 8 T) */
-  const tug = k => { const b = tug_(k); b.o.share = k.p.gm / (b.Iz * RHO / k.m); return b; }, tug_ = k => make({ L: 33, B: 10.6, draught: k.p.draught, m: k.m, kg: k.p.kg, free: 1.9, half: x => 5.3 * (x > 0 ? 1 - Math.abs(x / 17) ** 3 : 1 - .18 * Math.abs(x / 17) ** 3), a33: 1, a55: 1, z: .2, back: [.95, 4.7, 10, .5, 4.8, 12], }); // share: in a long wave she is turned by weight x GM, not by the shape of her waterline alone
+  const tug = k => { const b = tug_(k); b.o.share = k.p.gm / (b.Iz * RHO / k.m); return b; }, tug_ = k => make({ L: .94 * k.p.loa, B: k.p.beam - .2, draught: k.p.draught, m: k.m, kg: k.p.kg, free: 1.9, half: x => (k.p.beam / 2 - .1) * (x > 0 ? 1 - Math.abs(x * 35.1 / k.p.loa / 17) ** 3 : 1 - .18 * Math.abs(x * 35.1 / k.p.loa / 17) ** 3), a33: 1, a55: 1, z: .2, back: [.95, 4.7, 10, .5, 4.8, 12], }); // share: in a long wave she is turned by weight x GM, not by the shape of her waterline alone
   const barge = kb => make({ L: kb.p.length, B: kb.p.beam, draught: kb.p.draught, m: kb.m, kg: kb.p.draught + 1.5, free: kb.p.freeboard, half: () => kb.p.beam / 2, a33: Math.PI * kb.p.beam / (8 * kb.p.draught), a55: Math.PI * kb.p.beam / (8 * kb.p.draught), a44: 1.5, z: .3, zr: .13, back: [.97, 6.3, 22, .95, 6.2, 7], roll: true });
   const M = { sea, steep, height, make, start, look, step, lift, drift, shelter, leeOf, tug, barge }; if (Nd) module.exports = M; else window.FLOAT = M;
 })();
