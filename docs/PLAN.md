@@ -90,6 +90,14 @@ They are very different animals (Kristian, the same evening). Kinn is built as a
 4. *Done in 0.23.0:* All five in 3D, same paint, told apart by shape. No logo. Kinn is judged from one photo from ahead. Her line goes over the stem through the staple (16.2 m ahead of midships, 5.6 m up): read from the photo, not confirmed by Kristian
 5. Scissoring is not shown for the tractors, and "Line by your propeller" is not for them: nobody has told us how it is done, and the line is in the other end from the propellers
 
+## After his first run in to Larvik with all boats (26 December 2026, 0.24.0)
+Kristian, driving Falcon forward: the pilot uses the ship just as in real life. So the pilot's way of steering, using the engine and giving orders is left alone. His notes, and what was done:
+1. Everything is on one channel: a tug hears the orders to the other tug and its answers. Only one speaks at a time (`app/radio.js`, `w.radio`)
+2. The pilot tells what he does with the ship. "I will give her a kick forward now" and "I will start coming astern" are his words. The rest are ours in the same manner, and wait for his correction
+3. The real levers have notches at 0, 90, 180 and 270 degrees, and at 0 pitch. Ours go in within 4 degrees and out 8 degrees past, and the controller knocks. The widths are guesses. 5 degrees past 90 can still be set, for scissoring
+4. Two quick taps on a shoulder button set that pitch to 0 (within .3 s)
+5. A view from straight above the tug. The end he faces points up, so the handles point the same way as the picture
+
 ## Water (0.22.0, 26 December 2026)
 Built on the report "Water for the towing simulator". What is measured, calculated and guessed is said in each file.
 - *Wash* (`app/wash.js`): markers that run away from the thruster. Late (a 40 t thruster: 14 s to 30 m, 54 s to 60 m), bends, trails, dies over one to three minutes. Carries just the thrust. Before, it was there at once and carried twice the thrust
