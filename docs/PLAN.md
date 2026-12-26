@@ -130,7 +130,8 @@ Kristian: bridle first, then round to the side, and fast there with mooring rope
 - *What a place gives* (`HIP.gives`): each thruster's pull times how far it is from the middle of the barge. Tested against trying every angle, and against the barge held still. Wash and speed are not in it
 - *Bridle:* two legs of 27 m from plates 8 m to each side. More than 17 degrees to the side, and one leg holds alone
 - *Voices:* recorded line by line in the program (`lab/voice.html`, `shell/voices.js`), kept as sound files in the folder Voices beside the program. **Never in this repository.** Needs program 1.3.0. The content still runs in older programs
-- Ask Kristian: which ropes he uses where, whether the bridle wire hangs slack or runs while he goes round, and how strong the mooring ropes are
+- *Round to her side, as he does it (0.27.1):* put out enough wire that she does not start turning with you. When the bow line and both springs are secured, pull in and use the wire as the stern mooring. So with the bridle on there are three ropes and no stern line. The wire has its weight (94 N a metre in the water, calculated), lies on the bottom when there is enough of it, and bears on her corner. Not in: the drag of the wire through the water, and the wire against the tug's own side
+- Ask Kristian: which way his bow points when he lies there, and how strong the mooring ropes are
 
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
