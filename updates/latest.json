@@ -1,5 +1,5 @@
 {
- "version": "0.21.0",
- "sha256": "da974d92bfb2d9c913f4b554eaca79a63d7f800b6af9f452018dfbd9e193377e",
- "notes": "Real hull shapes for Florø and Kinn: every strip of the hull and the skeg holds the water by its own depth, checked against measured tugs. Florø comes round quicker than before and has more weight in the swing, and Kinn stops a swing in half the time. Florø's line goes out of the right hole in the bow, at the right height, and it lifts and heels her."
+ "version": "0.22.0",
+ "sha256": "c9024f4750d185afa66c1a9406c64c33bc1d11dcdc3e6e56cabdb2e958e54f45",
+ "notes": "The water, after a night of research. The wash is now water on its way: it comes late, bends, dies slowly and carries just the thrust that made it. Pull on a ship and your own wash takes some of it back, but only when it gets there. A loaded ship in 11 m of water is much heavier to start and stop. Shallow water, the ship's own propeller, a quay, and waves with a lee behind her."
 }

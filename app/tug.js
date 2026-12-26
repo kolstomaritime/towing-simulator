@@ -43,7 +43,8 @@
   function text(lines, h, color = '#eef0ee') { const c = document.createElement('canvas'), k = 128; c.height = k * lines.length; const x = c.getContext('2d'), F = i => `700 ${i ? 74 : 112}px Arial, sans-serif`; let w = 0; lines.forEach((s, i) => { x.font = F(i); w = Math.max(w, x.measureText(s).width); }); c.width = Math.ceil(w) + 8; lines.forEach((s, i) => { x.font = F(i); x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, c.width / 2, k * (i + .5) - (i ? 22 : 0)); });
     const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; t.anisotropy = 4; return { mat: new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 }), w: h * lines.length * c.width / c.height, h: h * lines.length }; }
 
-  /* kinn: the same boat with Kinn's name on, until there are pictures of her to build from */
+  window.TUG3D = { mat, batch, text, curve, V }; // the tools, also used for the rest of the fleet (app/fleet3d.js)
+  /* kinn: an old way in, no longer used: she has her own shape in app/fleet3d.js */
   window.buildFloro = function (kinn) {
     const g = new T.Group(); g.name = kinn ? 'VB Kinn' : 'VB Florø';
     const navyFlat = mat(0x1a2740, 1), navy = mat(0x1a2740, .68), boot = mat(0x7d2a20, .75), black = mat(0x15171a, .85), cream = mat(0xe9e6d8, .5), red = mat(0xc8202a, .45), green = mat(0x35893f, .8), wood = mat(0x8a7a66, .95), steel = mat(0x5c6266, .45, .5), rust = mat(0x9a4f22, .85), glass = mat(0x2a3b44, .12, .2), yellow = mat(0xe7c21c, .55), blue = mat(0x1f5fa8, .8), orange = mat(0xdc4f1c, .6), rope = mat(0xb9a268, .95), white = mat(0xf3f3ef, .5), dark = mat(0x23272b, .6, .3), tarp = mat(0x2a6fb5, .9), lampM = mat(0xffffff, .3);

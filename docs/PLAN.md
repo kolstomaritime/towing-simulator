@@ -87,6 +87,18 @@ They are very different animals (Kristian, the same evening). Kinn is built as a
 3. VB Norwegian Falcon, from her own drawing
 4. All five in 3D, same paint, told apart by shape. No logo
 
+## Water (0.22.0, 26 December 2026)
+Built on the report "Water for the towing simulator". What is measured, calculated and guessed is said in each file.
+- *Wash* (`app/wash.js`): markers that run away from the thruster. Late (a 40 t thruster: 14 s to 30 m, 54 s to 60 m), bends, trails, dies over one to three minutes. Carries just the thrust. Before, it was there at once and carried twice the thrust
+- *Pull on a ship:* the wash that meets her takes some of it back: .55 x the share that hits her side. From one tank test in deep water (45 % lost at 20 m, 26 % at 100 m). In 11 m of water with a loaded ship nearly half at any length: our own calculation, not confirmed
+- *Shallow water:* the ship carries nearly three times as much water sideways in 11 m as in deep water. The tug: more drag sideways, a little slower
+- *Working thrusters* hold back more against water that comes across them. This also brought the turning trials of the 32 m tugs nearer to what was measured: drift in a hard turn 41 degrees, was 50, measured 29 to 36
+- *Ship's own propeller:* a race after an engine order, not at an even speed
+- *Waves:* roll in waves was pushed nearly twice too hard and damped three times too much. Drift by wave length. A lee behind ship and barge, in the forces and in the picture
+- *Depth in Larvik* follows Kartverket's contours. At the quay 11 m, the port says 9.5
+- *The restless water beside a moving ship* stays as it is, from Kristian's experience. The books are silent
+- Not in yet: suction on a tug along a quay, waves thrown back from ship and quay, current in the harbour, the water's weight near the river, wash that goes under a ship. Very uncertain: the cushion of water in the last metres at a quay
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

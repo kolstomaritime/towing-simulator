@@ -54,7 +54,7 @@
   const CLOSE = .28; // the full calculation of both hulls turns her this much harder than this short one, about the same at every place it was tried
   const NS = 9, tx = i => (i / (NS - 1) - .5), sm = {}, sa = {}, sb = {};
   function onTug(F, s, k, q, side, depth, mem, dt) { const L = k.L, V = k.m / RHO, c = Math.cos(s.h), d = Math.sin(s.h), out = { u: 0, v: 0, r: 0, X: 0, Z: 0, N: 0, bow: 0, stern: 0, side: 0, turn: 0, gap: 99, near: false }; if (F.still || Math.hypot(s.X - q.X, s.Z - q.Z) > 170) { mem.g = null; return out; }
-    let W = 0, gx = 0, gy = 0, sx = 0, sxx = 0, uy = 0, vy = 0, uxx = 0, vxx = 0; const e = 1, a11 = k.mx, a22 = k.mz, rel = Math.cos(s.h - q.h), par = Math.max(0, (Math.abs(rel) - .7) / .3) ** 1, wx = s.u, Fz = [];
+    let W = 0, gx = 0, gy = 0, sx = 0, sxx = 0, uy = 0, vy = 0, uxx = 0, vxx = 0; const e = 1, a11 = k.mx, a22 = k.mz * (s.sh ? s.sh.mz : 1), rel = Math.cos(s.h - q.h), par = Math.max(0, (Math.abs(rel) - .7) / .3) ** 1, wx = s.u, Fz = [];
     for (let i = 0; i < NS; i++) { const x = tx(i) * L * .96, w = 1.5 * (1 - (2 * tx(i)) ** 2) + .02, X = s.X + x * c, Z = s.Z + x * d; look(F, X, Z, sm); look(F, X + e * c, Z + e * d, sa); look(F, X - e * c, Z - e * d, sb); const px = (sa.p - sb.p) / (2 * e), ux = ((sa.x - sb.x) * c + (sa.z - sb.z) * d) / (2 * e), vx = (-(sa.x - sb.x) * d + (sa.z - sb.z) * c) / (2 * e), gu = sm.x * c + sm.z * d, gv = -sm.x * d + sm.z * c; look(F, X - e * d, Z + e * c, sa); look(F, X + e * d, Z - e * c, sb); const pz = (sa.p - sb.p) / (2 * e), gyy = (sa.x - sb.x) * c / (2 * e) + (sa.z - sb.z) * d / (2 * e), vyy = (-(sa.x - sb.x) * d + (sa.z - sb.z) * c) / (2 * e);
       W += w; gx += w * gu; gy += w * gv; sx += gv * x; sxx += x * x; uxx += w * ux; vxx += w * vx; uy += w * gyy; vy += w * vyy; const f = -V * pz / NS * w, fx = -V * px / NS * w; Fz.push(f); out.X += fx; out.Z += f; out.N += x * f;
       // suction in the narrow gap between the sides
@@ -62,7 +62,7 @@
     gx = gx / W; gy = gy / W; uy /= W; vy /= W; uxx /= W; vxx /= W; out.u = gx; out.v = gy; out.r = sx / sxx; const ax = s.u - gx, ay = s.v - gy;
     out.X -= a11 * ax * uxx + a22 * ay * vxx; out.Z -= a11 * ax * uy + a22 * ay * vy; // slope of the flow
     if (mem.g && dt > 0) { const f = Math.min(1, dt / .5); mem.a[0] += ((gx - mem.g[0]) / dt - mem.a[0]) * f; mem.a[1] += ((gy - mem.g[1]) / dt - mem.a[1]) * f; } else mem.a = [0, 0]; mem.g = [gx, gy]; out.X += a11 * mem.a[0]; out.Z += a22 * mem.a[1];
-    let turn = out.N - (k.mz - k.mx) * (ax * ay - s.u * s.v), all = out.Z; { const more = CLOSE * par * turn; out.N += more; turn += more; }
+    let turn = out.N - (a22 - a11) * (ax * ay - s.u * s.v), all = out.Z; { const more = CLOSE * par * turn; out.N += more; turn += more; }
     /* The sudden turn near the stem. MARIN's calculation for the Fairplay 22 report and old tank tests turn the tug's bow IN there, ours turns it out. Off unless mem.flip.
        Size and place from MARIN (775 kNm at 6 knots, 30 m between centrelines, 225 m ship), moved to this ship by length: our own fitting, uncertain */
     if (mem.flip && par > 0) { const lx = (s.X - q.X) * F.c + (s.Z - q.Z) * F.s, ly = -(s.X - q.X) * F.s + (s.Z - q.Z) * F.c, st = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, b = st(lx, 48, 62) * (1 - st(lx, 80, 96)) * par, want = -775e3 * Math.sign(ly) * Math.sign(rel) * (ax / 3.087) ** 2 * (30 / Math.max(18, Math.abs(ly))) ** 1.4, more = b * (want - turn); out.N += more; turn += more; }
