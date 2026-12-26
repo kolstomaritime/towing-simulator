@@ -23,10 +23,11 @@
   const can = (t, o) => !!t && (o.do === 'fast' ? !t.line && t.mode !== 'come' : ['follow', 'work', 'go', 'out'].includes(o.do) && !!t.line && !t.line.off);
   const again = (w, t) => { t.air.first = t.air.first || t.air.at; t.air.at = w.t; t.air.again++; t.log.again++; say(w, { key: 'o' + w.tugs.indexOf(t), own: !!t.own, from: 'Pilot', to: nm(t), text: 'I say again, ' + t.air.text, air: t.air }); };
   /* What the pilot does with the ship, told to both tugs as he does it. The first two are Kristian's own words, the rest are ours in the same manner */
-  const KICK = 'I will give her a kick forward now', ASTERN = 'I will start coming astern', PHASE = { meet: (w, stop) => stop ? 'I go in and stop first. Keep along with me' : `I keep ${Math.round(w.q.u / .5144)} knots. Come in and make fast`, slow: 'All fast. I will take the speed off her now', swing: 'I will start turning her now', last: 'I will take her in stern first now', side: 'I will bring her parallel now', pace: 'She gets headway now. Keep pace with me', fast: 'She is alongside. Stay there until her lines are fast' };
+  const KICK = 'I will give her a kick forward now', ASTERN = 'I will start coming astern', PHASE = { meet: (w, stop) => stop ? 'I go in and stop first. Keep along with me' : `I keep ${Math.round(going(w) / .5144)} knots. Come in and make fast`, slow: 'All fast. I will take the speed off her now', swing: 'I will start turning her now', last: 'I will take her in stern first now', side: 'I will bring her parallel now', pace: 'She gets headway now. Keep pace with me', fast: 'She is alongside. Stay there until her lines are fast' };
+  const going = w => w.q.u + (w.cur ? w.cur[0] * Math.cos(w.q.h) + w.cur[1] * Math.sin(w.q.h) : 0); // over the ground, as his GPS shows
   function ship(w, phase, stop) { const R = radio(w), e = Math.sign(w.c.eng || 0), s = R.ship, tell = (text, key, gap = 0) => { if (gap && w.t - (s.at[text] === undefined ? -1e9 : s.at[text]) < gap) return; s.at[text] = w.t; say(w, { key, from: 'Pilot', text, old: 12 }); };
     if (phase !== s.phase) { s.phase = phase; const x = PHASE[phase]; if (x && !w.human) tell(typeof x === 'function' ? x(w, stop) : x, 'phase'); }
-    if (e !== s.e) { s.e = e; const u = w.q.u; tell(e > 0 ? KICK : e < 0 ? u > .8 ? 'I will take some way off her, engine astern' : ASTERN : 'Engine stopped', 'eng', 20); }
+    if (e !== s.e) { s.e = e; const u = going(w); tell(e > 0 ? KICK : e < 0 ? u > .8 ? 'I will take some way off her, engine astern' : ASTERN : 'Engine stopped', 'eng', 20); }
     const b = w.bowOk && Math.abs(w.c.bow || 0) > .1 ? Math.sign(w.c.bow) : 0; if (b && b !== s.b) { s.b = b; tell('Bow thruster to ' + (b > 0 ? 'starboard' : 'port'), 'bow', 60); } }
   // a person as the pilot gives an order. A tug driven by the computer repeats it first and does it then
   function tell(w, t, o, order) { if (!can(t, o)) return; const same = key(o) === key(t.todo || heard(t)); if (same) { if (waits(t)) again(w, t); return; } calls(w, t, o); if (t.own) order(w, t, o); else t.todo = o; }
@@ -38,5 +39,5 @@
       if (!t.own && asked(t)) { t.lay = Math.abs((t.d || 0) - t.long) < 5 && t.line.free > t.long - 2 ? (t.lay || 0) + dt : 0; if (t.lay > 3) { t.lay = 0; ready(w, t); } } } }
   // how it went, in a sentence
   function sum(t) { const L = t && t.log; if (!L || !L.n) return ''; const b = [...L.back].sort((x, y) => x - y); return `You repeated ${L.back.length} of ${L.n} order${L.n === 1 ? '' : 's'}${b.length ? `, normally after ${Math.round(b[Math.floor(b.length / 2)])} s` : ''}.${L.again ? ` The pilot had to say it again ${L.again === 1 ? 'once' : L.again + ' times'}.` : ''}`; }
-  const M = { THINK, WAIT, words, heard, begin, key, hour, ton, tell, step, copy, ready, waits, asked, can, sum, ship, channel, said, LONG, KICK, ASTERN }; if (typeof module !== 'undefined') module.exports = M; else window.RADIO = M;
+  const M = { THINK, WAIT, say, words, heard, begin, key, hour, ton, tell, step, copy, ready, waits, asked, can, sum, ship, channel, said, LONG, KICK, ASTERN }; if (typeof module !== 'undefined') module.exports = M; else window.RADIO = M;
 })();

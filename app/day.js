@@ -1,0 +1,30 @@
+/* A day in Larvik that is not like the last one: wind that shifts and gusts, current out of the river, and a pilot with his own manner. No graphics.
+   The same day number gives the same day, so two officers can be given the same one, and a bad day can be tried again. Wind, current and pilot have dice of their own: turning one off does not change the others.
+   What we know: SW is the main wind direction at Svenner, tide gives next to no current, the water goes out of the fjord, 0.1 to 0.5 m/s on it and very little in the harbour (forecast model, December 2026; nobody has measured in the harbour). Pilots make fast at 4 to 7 knots (Kristian).
+   Everything else is a guess: how the current runs inside the breakwater, how gusty it gets, and how much pilots differ. NOT FOR NAVIGATION */
+(function () {
+  'use strict';
+  const Nd = typeof module !== 'undefined', S = Nd ? require('./ship_physics.js') : window.SHIP, D = Math.PI / 180, KN = .514444, cl = (x, a, b) => Math.max(a, Math.min(b, x)), QUAY = 35;
+  const DIR = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], SHORT = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], sector = d => Math.round((((d % 360) + 360) % 360) / 45) % 8, compass = d => DIR[sector(d)], short = d => SHORT[sector(d)];
+  const waves = (R, list) => { const L = list.map(([lo, hi, a]) => ({ w: 2 * Math.PI / (lo + (hi - lo) * R.f()), p: 2 * Math.PI * R.f(), a })), all = L.reduce((s, q) => s + q.a, 0); return t => L.reduce((s, q) => s + q.a * Math.sin(q.w * t + q.p), 0) / all; }; // between -1 and 1
+  const ease = f => { f = cl(f, 0, 1); return f * f * (3 - 2 * f); };
+  /* n: the day's number. hard: false an ordinary day, true a hard one. on: {wind, current, pilot} which of them vary */
+  function make(n, hard, on = {}) { const dice = k => { const R = S.dice(n * 7919 + k * 104729 + (hard ? 15485863 : 0)); for (let i = 0; i < 5; i++) R.f(); return R; }, d = { n, hard: !!hard, on: { wind: on.wind !== false, current: on.current !== false, pilot: on.pilot !== false } };
+    { const R = dice(1), a = R.f(), b = R.f(), from = a < .45 ? 200 + 45 * b : a < .6 ? 155 + 45 * b : a < .85 ? 350 + 70 * b : 245 + 100 * b, mean = hard ? 8 + 4.5 * R.f() : 1.5 + 6 * R.f(), G = hard ? .4 : .32, turns = R.f() < (hard ? .75 : .35), T = { at: 300 + 900 * R.f(), long: 150 + 150 * R.f(), by: (R.f() < .65 ? 1 : -1) * (30 + 35 * R.f()), x: .75 + .5 * R.f() }, slow = waves(R, [[240, 420, 1], [420, 800, 1]]), gust = waves(R, [[12, 20, .8], [22, 38, 1], [45, 90, 1]]), dirs = waves(R, [[180, 300, 1], [350, 700, 1.4]]), top = hard ? 13 : 9;
+      const strong = t => Math.min(top, mean * (1 + (T.x - 1) * (turns ? ease((t - T.at) / T.long) : 0))) * (1 + .14 * slow(t)), way = t => from + (turns ? T.by * ease((t - T.at) / T.long) : 0) + (hard ? 9 : 13) * dirs(t);
+      d.wind = { mean, from, turn: turns ? T : null, most: m => m * (1 + G), at: t => ({ wind: Math.max(0, strong(t) * (1 + G * gust(t))), windFrom: way(t) * D }), now: t => [strong(t), ((way(t) % 360) + 360) % 360] }; }
+    { const R = dice(2), out = hard ? .32 + .23 * R.f() : .08 + .2 * R.f(), to = 180 + (R.f() - .5) * 70, inn = hard ? .07 + .09 * R.f() : .02 + .05 * R.f(), side = R.f() < .5 ? 0 : 180, wob = waves(R, [[300, 600, 1], [700, 1500, 1]]);
+      const O = [out * Math.cos(to * D), out * Math.sin(to * D)], I = [inn * Math.cos((QUAY + side) * D), inn * Math.sin((QUAY + side) * D)];
+      d.current = { out, to, inn, at: (X, Z, t) => { const f = ease((-150 - X) / 180), g = 1 + .2 * wob(t); return [(I[0] + (O[0] - I[0]) * f) * g, (I[1] + (O[1] - I[1]) * f) * g]; } }; } // the breakwater ends at x = -199: about a ship's length from full current to nearly none
+    { const R = dice(3), k = (2 * R.f() - 1) * (hard ? 1 : .7), some = () => 2 * R.f() - 1;
+      d.pilot = { temper: k, speed: cl(Math.round((5.3 + 1.5 * k + .5 * some()) * 2) / 2, 4, 7), stop: R.f() < .2 - .1 * k, drag: R.f() < .35, ang: cl(25 + 6 * k + 3 * some(), 16, 33), every: cl(8 - 1.6 * k + some(), 5.5, 11), bold: k > .3, pace: 1 + .28 * k, engine: cl(1 + .5 * some(), .5, 1.5), aftFirst: R.f() < .4 }; }
+    return d; }
+  // what he says about it when the job begins
+  const hello = d => { const L = []; if (d.on.wind) { const [m, f] = d.wind.now(0); L.push(m < 2 ? 'Hardly any wind' : `Wind ${compass(f)} ${Math.round(m)} metres` + (m >= 5 ? `, gusts ${Math.round(d.wind.most(m))}` : '')); } if (d.on.current) { const k = d.current.out / KN; L.push(k < .3 ? 'Hardly any current' : `About ${k < .65 ? 'half a knot' : k < .9 ? 'three quarters of a knot' : 'a knot'} of current out of the fjord`); }; return L.join('. '); };
+  // when the wind goes round he says so, once
+  const news = d => { const T = d.on.wind && d.wind.turn; if (!T) return null; const t = T.at + T.long * .7, [m, f] = d.wind.now(T.at + T.long); return { t, text: m < 2 ? 'The wind is dying out now' : sector(f) === sector(d.wind.now(0)[1]) ? `Wind ${compass(f)} ${Math.round(m)} metres now` : `The wind goes round to ${compass(f)} now, ${Math.round(m)} metres` }; };
+  const manner = p => (p.temper > .55 ? 'in a hurry, with speed and large angles' : p.temper > .2 ? 'brisk' : p.temper < -.55 ? 'very careful and slow' : p.temper < -.2 ? 'careful' : 'steady') + (p.engine < .8 ? ', and used her engine a lot' : p.engine > 1.25 ? ', and left most of it to the tugs' : '');
+  // how the day was, told afterwards
+  function sum(d, t) { const L = []; if (d.on.wind) { const [a, f] = d.wind.now(0), [b, g] = d.wind.now(t), T = d.wind.turn; L.push(`wind ${short(f)} ${Math.round(a)} m/s` + (T && t > T.at + 60 ? `, ending as ${short(g)} ${Math.round(b)}` : '')); } if (d.on.current) L.push(`current ${(d.current.out / KN).toFixed(1)} knots outside and ${(d.current.inn / KN).toFixed(1)} at the quay`); if (d.on.pilot) L.push(`the pilot was ${manner(d.pilot)}`); return `Day ${d.n}: ${L.join('; ')}.`; }
+  const M = { make, hello, news, sum, manner, compass, short }; if (Nd) module.exports = M; else window.DAY = M;
+})();

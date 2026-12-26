@@ -98,6 +98,14 @@ Kristian, driving Falcon forward: the pilot uses the ship just as in real life. 
 4. Two quick taps on a shoulder button set that pitch to 0 (within .3 s)
 5. A view from straight above the tug. The end he faces points up, so the handles point the same way as the picture
 
+## Days that differ in Larvik (0.25.0, 26 December 2026)
+Kristian asked for "changing winds and pilots doing things differently and currents", as a choice. *The same every time* is exactly as before.
+- `app/day.js`: a day number gives wind (mean, gusts, slow shifts, and on some days it goes round), current and pilot. Each can be turned off. The same number gives the same day on any computer
+- *Pilot:* speed 4 to 7 knots, angle on the way in 16 to 33 degrees, how often he gives orders, how big steps he takes, how much he uses the engine, stop first or not, aft tug out or close, which tug makes fast first. **All of it is guessed, apart from the 4 to 7 knots**
+- *Current:* out of the fjord 0.1 to 0.6 m/s outside the breakwater, next to nothing at the quay. Out on the fjord from a forecast model. How it runs inside is guessed. All speeds are through the water; what counts against the quay, for the pilot and on the screen is over the ground. Test: in an even current ship, tug, line and wash end in the same place as without, only carried along
+- *Wind:* mostly from the south-west, as at Svenner. Gusts and limits are guessed. No wind limit for the port was found
+- Ask Kristian: what do real pilots do differently, and at what wind do they stop?
+
 ## Water (0.22.0, 26 December 2026)
 Built on the report "Water for the towing simulator". What is measured, calculated and guessed is said in each file.
 - *Wash* (`app/wash.js`): markers that run away from the thruster. Late (a 40 t thruster: 14 s to 30 m, 54 s to 60 m), bends, trails, dies over one to three minutes. Carries just the thrust. Before, it was there at once and carried twice the thrust
@@ -108,7 +116,7 @@ Built on the report "Water for the towing simulator". What is measured, calculat
 - *Waves:* roll in waves was pushed nearly twice too hard and damped three times too much. Drift by wave length. A lee behind ship and barge, in the forces and in the picture
 - *Depth in Larvik* follows Kartverket's contours. At the quay 11 m, the port says 9.5
 - *The restless water beside a moving ship* stays as it is, from Kristian's experience. The books are silent
-- Not in yet: suction on a tug along a quay, waves thrown back from ship and quay, current in the harbour, the water's weight near the river, wash that goes under a ship. Very uncertain: the cushion of water in the last metres at a quay
+- Not in yet: suction on a tug along a quay, waves thrown back from ship and quay, the water's weight near the river, wash that goes under a ship. Very uncertain: the cushion of water in the last metres at a quay
 
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 

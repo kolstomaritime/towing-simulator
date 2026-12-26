@@ -1,5 +1,5 @@
 {
- "version": "0.24.0",
- "sha256": "6c45bbf3b802f1b9afed346bd019c6002c13da696159798d0d12ce1dbec7e9f1",
- "notes": "One radio channel: you hear the orders to the other tug, and the pilot tells you what he does with the ship. The handles have notches at 0, 90, 180 and 270 degrees and at 0 pitch, with a knock in the controller. Two quick taps on a shoulder button set that pitch to 0. New view from above the tug."
+ "version": "0.25.0",
+ "sha256": "b9c41d199b0f97c82d3cb16aeafd7ccbcbf6465018535805e40ad43518840c53",
+ "notes": "Larvik can now be different from day to day, if you choose it in the menu: wind that shifts and gusts, current out of the fjord, and a pilot with his own manner. Normal days or hard days. A day has a number, so you can try the same one again, or give it to another officer."
 }
