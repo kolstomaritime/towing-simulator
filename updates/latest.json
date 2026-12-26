@@ -1,5 +1,5 @@
 {
- "version": "0.26.0",
- "sha256": "1b58a203004f9c2db9c0dc6c51a5fedede0c405b267d8e1ccd22dc3a395d2b80",
- "notes": "Sound: port engine in one ear and starboard in the other, stronger with more power, and wind with its gusts. The pilot and the tugs talk on the radio, in English or Norwegian. Flags show the wind, and gusts come over the water as dark patches, so you see them before you feel them. Use headphones. M turns the engines off and on."
+ "version": "0.27.0",
+ "sha256": "198331d5d0c83b99aa9a472a2499f35f2576a1a474ff08ac853417d9f88c99a6",
+ "notes": "Set the whole tug fast on a barge, anywhere along her: lie against her and press Set fast tug, or put her straight in one of eight places from the menu. A box shows what you get from there, beside the place you had before. The barge has her bridle, and the wire can run while you go round to her side. New page: Record voices, so the pilot and the tugs can be real people. Recording needs the newest program from GitHub, downloaded once."
 }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Record voices</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#16243b;--soft:#4e5d74;--line:#c6ced6;--red:#c8202a;--ok:#1d6f4a}*{box-sizing:border-box}body{margin:0;background:#eef1f0;color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:64px 24px 40px}h1{font-size:32px;line-height:1.1;margin:0 0 6px}h2{font-size:18px;margin:34px 0 6px}p{margin:6px 0;color:var(--soft)}[hidden]{display:none!important}
+button,select,input[type=text]{font:600 16px "Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 15px;border:1px solid var(--ink);border-radius:5px;background:#fff;color:var(--ink)}button{cursor:pointer}button:hover:enabled{background:#dfe6e6}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:#fff}:focus-visible{outline:3px solid #e0a000;outline-offset:2px}input[type=text],select{font-weight:400;width:100%}
+.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}.g label,.w label{display:block;font-size:15px;color:var(--soft);margin-bottom:3px}
+#card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px 26px;margin:18px 0}#n{font-size:15px;color:var(--soft);display:flex;justify-content:space-between;gap:12px}#txt{font-size:clamp(26px,4.4vw,40px);line-height:1.2;font-weight:600;color:var(--ink);margin:14px 0 4px;min-height:2.4em;text-wrap:balance}#eng{min-height:1.5em}
+#talk{min-height:84px;flex:1 1 260px;font-size:20px;background:var(--red);border-color:var(--red);color:#fff;touch-action:none;user-select:none}#talk:hover:enabled{background:#a91a23}#talk.on{background:#7d0f16;outline:5px solid #e98a90}
+#lv{height:10px;border-radius:5px;background:#dfe6e6;overflow:hidden;margin:16px 0 8px}#lv i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:0 0;transform:scaleX(0)}#told{min-height:1.5em;color:var(--ink);margin:0 0 14px}.w{margin-top:20px}
+#bar{height:8px;border-radius:4px;background:#d5dcdf;overflow:hidden;margin:8px 0}#bar i{display:block;height:100%;background:var(--ok);width:0}
+#all{list-style:none;margin:10px 0;padding:0;columns:2 340px;column-gap:20px}#all button{width:100%;min-height:34px;border:0;background:none;text-align:left;font-weight:400;padding:3px 8px 3px 30px;position:relative;font-size:15px}#all button.has::before{content:"✓";position:absolute;left:9px;color:var(--ok);font-weight:700}#all button[aria-current=true]{background:#d3dcdf;font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>Record voices</h1><p>Say the lines as you would on the radio. Each one is saved as a sound file in a folder on this computer, and is not sent anywhere.</p>
+<div id="old" hidden><h2>This needs the new program</h2><p id="oldt"></p></div>
+<div id="app" hidden>
+<div class="g"><div><label for="name">Whose voice</label><select id="name"></select></div><div id="newb"><label for="nn">New name</label><div class="r" style="flex-wrap:nowrap"><input type="text" id="nn" maxlength="30" autocomplete="off"><button id="add">Add</button></div></div><div><label for="role">Speaks as</label><select id="role"><option value="pilot">Pilot</option><option value="tug">Tug</option></select></div><div><label for="lang">Language</label><select id="lang"><option value="no">Norsk</option><option value="en">English</option></select></div><div id="micb" hidden><label for="mic">Microphone</label><select id="mic"></select></div></div>
+<div id="card"><div id="n"><span id="pos"></span><span id="has"></span></div><p id="txt"></p><p id="eng"></p><div id="lv" aria-hidden="true"><i></i></div><p id="told" aria-live="polite"></p>
+<div class="r"><button id="talk">Hold to talk (Space)</button><button id="back">← Back</button><button id="next">Next →</button><button id="hear">Hear it</button><button id="skip">Next not recorded</button></div>
+<div class="w"><label for="mine">Do you say it another way? Write it here, and it shows like that on the screen too</label><input type="text" id="mine" maxlength="200" autocomplete="off"></div></div>
+<p id="sum"></p><div id="bar" aria-hidden="true"><i></i></div>
+<h2>Use this voice in Larvik</h2><div class="r"><button id="up" aria-pressed="false">For the pilot</button><button id="ut" aria-pressed="false">For the tugs</button></div><p>A line is only in your voice when all of it is recorded. The computer says the others.</p>
+<h2>All the lines</h2><p>The ones used most come first.</p><ol id="all"></ol>
+<h2>The files</h2><p id="where"></p><div class="r"><button id="dir">Open the folder</button><button id="copy">Copy the lines I have changed</button></div><p>To move a voice to another computer, copy the folder with the name on it. To take a voice away, delete that folder. Ask a colleague before you use his voice.</p>
+</div></main>
+<script src="../app/speech.js"></script><script src="../app/sound.js"></script><script src="../app/mic.js"></script><script src="voice_page.js"></script>
+</body></html>

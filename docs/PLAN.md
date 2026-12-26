@@ -124,6 +124,14 @@ Built on the report "Water for the towing simulator". What is measured, calculat
 - *The restless water beside a moving ship* stays as it is, from Kristian's experience. The books are silent
 - Not in yet: suction on a tug along a quay, waves thrown back from ship and quay, the water's weight near the river, wash that goes under a ship. Very uncertain: the cushion of water in the last metres at a quay
 
+## The whole tug fast on a barge, and real voices (0.27.0, 26 December 2026)
+Kristian: bridle first, then round to the side, and fast there with mooring ropes and the forward winch. It must work everywhere on the barge, so a new officer sees what each place gives.
+- *Ropes* (`app/hip.js`): bow line on the forward winch, bow spring, stern spring, stern line. With an end against her: the winch line and one rope from each side. They only pull, the fenders only push, and the way the two move together comes from that. Strength, stretch, bollards and the time each line takes are guessed. No rope parts, the ropes do not feel the up and down of waves
+- *What a place gives* (`HIP.gives`): each thruster's pull times how far it is from the middle of the barge. Tested against trying every angle, and against the barge held still. Wash and speed are not in it
+- *Bridle:* two legs of 27 m from plates 8 m to each side. More than 17 degrees to the side, and one leg holds alone
+- *Voices:* recorded line by line in the program (`lab/voice.html`, `shell/voices.js`), kept as sound files in the folder Voices beside the program. **Never in this repository.** Needs program 1.3.0. The content still runs in older programs
+- Ask Kristian: which ropes he uses where, whether the bridle wire hangs slack or runs while he goes round, and how strong the mooring ropes are
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**

@@ -21,14 +21,14 @@ jobs:
       - name: Checks of the physics, controller and updates
         run: |
           set -e
-          for t in lab/known_answers lab/tug_answers lab/approach_answers lab/approach_helmsman lab/gamepad_answers lab/tow_answers lab/water_answers lab/harbour_answers lab/hull_answers lab/fleet_answers lab/wash_answers lab/drill_answers lab/free_answers lab/sea_answers lab/share_answers shell/update_test shell/net_test; do echo "== $t"; node $t.js; done
+          for t in lab/known_answers lab/tug_answers lab/approach_answers lab/approach_helmsman lab/gamepad_answers lab/tow_answers lab/water_answers lab/harbour_answers lab/hull_answers lab/hip_answers lab/day_answers lab/sound_answers lab/fleet_answers lab/wash_answers lab/drill_answers lab/free_answers lab/sea_answers lab/share_answers shell/update_test shell/net_test shell/voices_test; do echo "== $t"; node $t.js; done
       - name: The update file matches the program
         run: node tools/pack.js && node -e "const u=JSON.parse(require('fs').readFileSync('updates/latest.json')),v=JSON.parse(require('fs').readFileSync('app/version.json'));if(u.version!==v.version)process.exit(1)"
       - name: Build
         run: |
           set -e
           mkdir -p dist/content && cp -r app lab dist/content/
-          mkdir -p dist/shell && cp shell/main.js shell/preload.js shell/update.js shell/net.js shell/package.json dist/shell/
+          mkdir -p dist/shell && cp shell/main.js shell/preload.js shell/update.js shell/net.js shell/voices.js shell/package.json dist/shell/
           npm install --no-save --no-audit --no-fund electron@45.8.2 @electron/packager@18
           npx electron-packager dist/shell "Towing Simulator" --platform=win32 --arch=x64 --electron-version=45.8.2 --out=dist/out --overwrite --extra-resource=dist/content
           cp README.md "dist/out/Towing Simulator-win32-x64/README.md"
