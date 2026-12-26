@@ -98,6 +98,12 @@ Kristian, driving Falcon forward: the pilot uses the ship just as in real life. 
 4. Two quick taps on a shoulder button set that pitch to 0 (within .3 s)
 5. A view from straight above the tug. The end he faces points up, so the handles point the same way as the picture
 
+## Sound, and wind you can see (0.26.0, 26 December 2026)
+Kristian: "sound is important for immersion ... port in one ear and stb in the other, and the sound needs to grow with power", a hint for wind and gusts, sound for the pilot, Norwegian or English.
+- `app/sound.js`: everything is made in the program, no recordings of a boat. The ear follows the handle, so port moves to the right ear when he sits looking aft. Pitch (Florø, tractors): same engine speed, only works harder. Fixed blades (Kinn, Falcon): the speed follows the power. **Engine types, cylinders and rpm are guessed for all five**
+- *Radio:* `app/speech.js` has every line in both languages and which recorded pieces it is made of, `tools/voices.py` records them once with free computer voices (Norwegian: Piper "talesyntese", CC0. English: Kokoro, Apache 2.0). Works offline. **The Norwegian words are ours and must be checked by Kristian.** A new line on the radio must be added there and recorded: `lab/sound_answers.js` finds it if it is forgotten
+- *Gusts* move over the water with the speed of the wind: the dark patch up the wind is the gust he feels when it arrives. Flags: Norwegian on quay and tugs, the signal flag H ("pilot on board") on the ship
+
 ## Days that differ in Larvik (0.25.0, 26 December 2026)
 Kristian asked for "changing winds and pilots doing things differently and currents", as a choice. *The same every time* is exactly as before.
 - `app/day.js`: a day number gives wind (mean, gusts, slow shifts, and on some days it goes round), current and pilot. Each can be turned off. The same number gives the same day on any computer

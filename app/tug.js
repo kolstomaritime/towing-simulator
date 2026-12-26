@@ -116,7 +116,7 @@
     // name on bow and stern, both sides, laid on the plating
     const name = (lines, h, d, y) => { const t = text(lines, h); for (const s of [1, -1]) { const n = 10, p = [], uv = [], ix = []; for (let i = 0; i <= n; i++) for (const j of [0, 1]) { const f = i / n, dd = d + (f - .5) * t.w, yy = y + (j - .5) * t.h; p.push(m(place(dd, yy)), yy, s * (half(dd, yy) + .05)); uv.push(s > 0 ? f : 1 - f, j); if (i && j) { const a = i * 2; s > 0 ? ix.push(a - 2, a, a - 1, a - 1, a, a + 1) : ix.push(a - 2, a - 1, a, a - 1, a + 1, a); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); g.add(new T.Mesh(q, t.mat)); } };
     name([kinn ? 'VB KINN' : 'VB FLORØ'], .62, 26.9, 4.88); name(kinn ? ['VB KINN'] : ['VB FLORØ', 'FLORØ'], .38, 3.5, 1.1);
-    const radar = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), blue); radar.position.set(m(23), 12.15, 0); g.add(radar); g.userData.radar = radar;
+    const radar = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), blue); radar.position.set(m(23), 12.15, 0); g.add(radar); g.userData.radar = radar; g.userData.flag = [.75, 17.6];
     /* where things act, for the simulator: metres in this model's own axes */
     g.userData.points = { wirePort: V(m(13.3), 2.45, 0), roller: V(m(.42), 1.0, 0), pins: V(m(2.2), 1.3, 0), sharkJaw: V(m(3.4), .7, 0), bowLead: V(m(34.6), 4.9, 0), thrusters: [V(m(5.2), -3.35, -2.45), V(m(5.2), -3.35, 2.45)], bridge: V(m(23.6), 9.1, 0) };
     return g;

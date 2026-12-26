@@ -61,7 +61,7 @@
     // under water: thrusters forward, side by side, with a guard under them, and the skeg aft under the window
     thrusters(k, 20.2, 2, -4.6, 2.1); b.wedge(P.boot, -5.9, [m(2.6), m(9.4), .22, .3], -2.2, [m(1.8), m(11.2), .3, .4]); for (const s of [1, -1]) b.rod(P.boot, [m(21.9), -5.8, s * 2.4], [m(22.6), -3.4, s * 2.4], .14, 6); b.box(P.boot, 3.6, .14, 5.4, m(20.2), -5.9, 0);
     b.done(); const N = name.toUpperCase(); letters(k, ['VB ' + N], .5, 20.9, 2.36); letters(k, ['VB ' + N, 'FLORØ'], .27, 6.75, 1.98);
-    g.userData.radar = radarOn(g, P, m(17.6), 10.9, 0); g.userData.eye = [4.9, 8.3, -1.75, 8.9]; g.userData.low = [14.85, 1.5, 14, 4.3]; g.userData.points = { bridge: V(m(16.4), 8.0, 0), window: V(m(5.3), 2.6, 0), bowLead: V(m(28.4), 4, 0) }; return g; };
+    g.userData.radar = radarOn(g, P, m(17.6), 10.9, 0); g.userData.flag = [.9, 18.4]; g.userData.eye = [4.9, 8.3, -1.75, 8.9]; g.userData.low = [14.85, 1.5, 14, 4.3]; g.userData.points = { bridge: V(m(16.4), 8.0, 0), window: V(m(5.3), 2.6, 0), bowLead: V(m(28.4), 4, 0) }; return g; };
   function radarOn(g, P, x, y, z) { const r = new T.Mesh(new T.BoxGeometry(.18, .16, 1.95), P.white); r.position.set(x, y, z); g.add(r); return r; }
 
   /* ------ VB Norwegian Falcon, 2026: wide, nearly round bow with a huge round fender, few and very large windows, no funnels but two slanting pipes from red casings, red pipes up the front to the monitors */
@@ -90,7 +90,7 @@
     b.cyl(P.black, .34, 5.6, m(-.05), 1.0, 0, PI / 2, 0, 0, 10);
     // under water, from the drawing: thrusters aft, the forward skeg with its opening, a bow thruster in it
     thrusters(k, 5, 2.9, -3.8, 2.7); b.wedge(P.boot, -5.8, [m(16.1), m(26.4), .3, .25], -4, [m(16.1), m(27.4), .35, .3]); b.wedge(P.boot, -5.8, [m(12.2), m(16.1), .2, .3], -5.5, [m(12.0), m(16.1), .2, .3]); b.wedge(P.boot, -5.6, [m(11.9), m(12.6), .2], -3.7, [m(11.4), m(12.5), .22]); b.cyl(P.dark, .55, .9, m(24), -4.9, 0, PI / 2);
-    b.done(); letters(k, ['VB NORWEGIAN FALCON'], .42, 14.6, 1.98); g.userData.radar = radarOn(g, P, m(19.6), 11.4, 0); g.userData.eye = [6.4, 8.1, -.7, 8.7]; g.userData.low = [16, 1.2, 19, 6]; g.userData.points = { bridge: V(m(19), 7.9, 0), bowLead: V(m(28.8), 4.5, 0) }; return g; };
+    b.done(); letters(k, ['VB NORWEGIAN FALCON'], .42, 14.6, 1.98); g.userData.radar = radarOn(g, P, m(19.6), 11.4, 0); g.userData.flag = [1.8, 16.2]; g.userData.eye = [6.4, 8.1, -.7, 8.7]; g.userData.low = [16, 1.2, 19, 6]; g.userData.points = { bridge: V(m(19), 7.9, 0), bowLead: V(m(28.8), 4.5, 0) }; return g; };
 
   /* ------ VB Kinn, 2001: sharp raked bow with a tall square fender block that ends abruptly, a closed staple right at the stem, narrow wheelhouse squeezed between two square funnels with thick pipes outside, long low after deck, slanting bars on the side */
   window.buildKinn = function () {
@@ -117,7 +117,7 @@
       b.tube(P.black, along(14.8, 28.6, d => 3.55 + (d - 14.8) * .03, s, .08), .2, 8); b.tube(P.black, along(.2, 22.5, .95, s, .08), .2, 8); for (const x of [15.6, 18.4, 21.2]) b.tube(P.black, [0, .25, .5, .75, 1].map(f => E(x + f * 1.5, .95 + f * 2.6, s, .06)), .17, 6); b.add(P.black, new T.SphereGeometry(.22, 12, 8).scale(1.3, 1, .15), m(25.6), 4.35, s * (half(25.6, 4.35) + .01)); b.add(P.steel, new T.BoxGeometry(1.0, 1.0, .25), m(30.4), 1.9, s * (half(30.4, 1.9) + .1), 0, -s * .5, 0); }
     b.box(P.black, .5, 2.1, 1.5, m(34.2), 3.9, 0);
     thrusters(k, 5.2, 2.45, -3.2, 2.5); b.wedge(P.boot, -4.4, [m(16.2), m(26.1), .22], -3.5, [m(16), m(27), .3]);
-    b.done(); letters(k, ['VB KINN'], .5, 23.4, 4.2); letters(k, ['VB KINN', 'FLORØ'], .36, 2.8, 1.02); g.userData.radar = radarOn(g, P, m(21), 11.6, 0); g.userData.eye = [6.9, 9.0, 1.1, 9.8]; g.userData.low = [17.15, .75, 13.9, 5]; g.userData.points = { bridge: V(m(21.6), 8.8, 0), bowLead: V(m(33.35), 5.7, 0) }; return g; };
+    b.done(); letters(k, ['VB KINN'], .5, 23.4, 4.2); letters(k, ['VB KINN', 'FLORØ'], .36, 2.8, 1.02); g.userData.radar = radarOn(g, P, m(21), 11.6, 0); g.userData.flag = [1.3, 18.4]; g.userData.eye = [6.9, 9.0, 1.1, 9.8]; g.userData.low = [17.15, .75, 13.9, 5]; g.userData.points = { bridge: V(m(21.6), 8.8, 0), bowLead: V(m(33.35), 5.7, 0) }; return g; };
 
   // eye: where he looks from, [forward, up] with his face forward and then with his face aft. low: the after deck that waves pass over but must not be drawn through: half length, height, how far forward, half width
   // name -> model

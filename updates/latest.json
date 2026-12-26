@@ -1,5 +1,5 @@
 {
- "version": "0.25.0",
- "sha256": "b9c41d199b0f97c82d3cb16aeafd7ccbcbf6465018535805e40ad43518840c53",
- "notes": "Larvik can now be different from day to day, if you choose it in the menu: wind that shifts and gusts, current out of the fjord, and a pilot with his own manner. Normal days or hard days. A day has a number, so you can try the same one again, or give it to another officer."
+ "version": "0.26.0",
+ "sha256": "1b58a203004f9c2db9c0dc6c51a5fedede0c405b267d8e1ccd22dc3a395d2b80",
+ "notes": "Sound: port engine in one ear and starboard in the other, stronger with more power, and wind with its gusts. The pilot and the tugs talk on the radio, in English or Norwegian. Flags show the wind, and gusts come over the water as dark patches, so you see them before you feel them. Use headphones. M turns the engines off and on."
 }
