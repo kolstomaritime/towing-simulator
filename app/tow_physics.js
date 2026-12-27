@@ -2,7 +2,8 @@
    The wire is the method of lab/physics_core.js (masses and springs, whole line solved in one go) with 3x3 blocks. */
 (function () {
   'use strict';
-  const N = typeof module !== 'undefined', T = N ? require('./tug_physics.js') : window.TUG, B = N ? require('./barge_physics.js') : window.BARGE, F0 = N ? require('./float.js') : window.FLOAT, G = 9.80665, RHO = 1025;
+  const SEA_ = globalThis.__SEA = globalThis.__SEA || { rho: 1025, hear: [] }; let RHO = SEA_.rho; SEA_.hear.push(v => { RHO = v; }); // how heavy the water is, kilograms a cubic metre. Set for all at once by TUG.water in tug_physics.js
+  const N = typeof module !== 'undefined', T = N ? require('./tug_physics.js') : window.TUG, B = N ? require('./barge_physics.js') : window.BARGE, F0 = N ? require('./float.js') : window.FLOAT, G = 9.80665;
   const GEAR = { d: .052, m: 11.1, w: 94.64, EA: 1.3e8, Cd: 1.6, Ct: .02, // 52 mm wire; EA is an estimate until his certificate says otherwise
     legL: 27, legEA: 2.73e8, legKg: 61.1 };                                // 52 mm chain, one leg. Its mass is put half at the joint
   class Wire3 {

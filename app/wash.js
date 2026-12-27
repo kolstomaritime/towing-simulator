@@ -6,7 +6,8 @@
    nobody has measured a tug's as far as we know). Sources in docs/PLAN.md under "Water" */
 (function () {
   'use strict';
-  const RHO = 1025, NEAR = 2.8, BELL = 15.4, EVERY = .5, FAR = 160, OLD = 300;
+  const SEA_ = globalThis.__SEA = globalThis.__SEA || { rho: 1025, hear: [] }; let RHO = SEA_.rho; SEA_.hear.push(v => { RHO = v; }); // how heavy the water is, kilograms a cubic metre. Set for all at once by TUG.water in tug_physics.js
+  const NEAR = 2.8, BELL = 15.4, EVERY = .5, FAR = 160, OLD = 300;
   // start speed of the race over the water, for thrust T (newtons), diameter D and water that already comes in at va. A nozzle: the race does not shrink. An open propeller: give D / root 2
   const race = (T, D, va = 0) => { const A = Math.PI * D * D / 4; return .5 * (Math.sqrt(va * va + 4 * T / (RHO * A)) - va); };
   const axis = (V0, D, s) => s < NEAR * D ? V0 : V0 * NEAR * D / s;

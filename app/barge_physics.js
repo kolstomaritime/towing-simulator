@@ -2,12 +2,13 @@
    Same axes as tug_physics.js. Guesses are marked. */
 (function () {
   'use strict';
-  const T = typeof module !== 'undefined' ? require('./tug_physics.js') : window.TUG, { G, RHO, wrap } = T;
+  const SEA_ = globalThis.__SEA = globalThis.__SEA || { rho: 1025, hear: [] }; let RHO = SEA_.rho; SEA_.hear.push(v => { RHO = v; }); // how heavy the water is, kilograms a cubic metre. Set for all at once by TUG.water in tug_physics.js
+  const T = typeof module !== 'undefined' ? require('./tug_physics.js') : window.TUG, { G, wrap } = T;
   const BIG = { length: 83, beam: 28, draught: 2.5, freeboard: 3.5, // a common size
     windFront: 170, windSide: 450, windSideX: 3,                    // guess, with some deck cargo
     sideDrag: 1.0, bridle: 27 };                       // guess; bridle legs 27 m as on the tug's own gear
   /* draught: in the middle. trim: metres deeper aft than forward. Weight is the water she pushes away. The water that follows her sideways goes as depth squared, and .337 of her weight was for 2.5 m. By the stern she steers steadier: the turning effect shrinks by .27 x side force x length x trim / depth (ship models, Inoue and others 1981; that it holds for a box barge is a guess) */
-  function make(over) { const p = Object.assign({ trim: 0 }, BIG, over), d = p.draught - BIG.draught; if (d) { p.freeboard -= d; p.windSide -= d * p.length; p.windFront -= d * p.beam; } const m = RHO * p.length * p.beam * p.draught; return { p, m, mx: .06 * m, mz: .337 * m * p.draught / BIG.draught, Iz: m * (.252 * p.length) ** 2 * 1.302 }; }
+  function make(over) { const p = Object.assign({ trim: 0 }, BIG, over), d = p.draught - BIG.draught; if (d) { p.freeboard -= d; p.windSide -= d * p.length; p.windFront -= d * p.beam; } const m = 1025 * p.length * p.beam * p.draught; if (RHO !== 1025) { const s = p.draught * (1025 / RHO - 1); p.draught += s; p.freeboard -= s; } /* depth is given for sea water */ return { p, m, mx: .06 * m, mz: .337 * m * p.draught / BIG.draught, Iz: m * (.252 * p.length) ** 2 * 1.302 }; }
   const start = (X = 0, Z = 0, h = 0) => ({ X, Z, h, u: 0, v: 0, r: 0 });
   const turn = (x, z, h) => [x * Math.cos(h) - z * Math.sin(h), x * Math.sin(h) + z * Math.cos(h)];
   // speed over the water of a point fixed to a vessel, in the picture's directions

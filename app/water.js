@@ -6,7 +6,8 @@
    Axes on the ship: x forward, y to starboard (our z), depth d downwards. */
 (function () {
   'use strict';
-  const RHO = 1025, I4 = 1 / (4 * Math.PI), G = 9.80665;
+  const SEA_ = globalThis.__SEA = globalThis.__SEA || { rho: 1025, hear: [] }; let RHO = SEA_.rho; SEA_.hear.push(v => { RHO = v; }); // how heavy the water is, kilograms a cubic metre. Set for all at once by TUG.water in tug_physics.js
+  const I4 = 1 / (4 * Math.PI), G = 9.80665;
   // hull shape made from length, beam and draught (block coefficient about 0.64)
   const FORM = { pf: 2.7, pa: 2.2, em: 5 };
   const beamAt = (h, x) => { const t = Math.min(1, Math.abs(2 * x / h.L)); return h.B / 2 * (1 - t ** (x > 0 ? h.pf : h.pa)); };

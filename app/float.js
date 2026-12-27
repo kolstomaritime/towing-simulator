@@ -5,7 +5,8 @@
    The same list is drawn (app/sea_view.js), as a pure height, so what is seen is what lifts her. Axes: x forward, y up, z starboard, pitch + bow up, roll + starboard down */
 (function () {
   'use strict';
-  const Nd = typeof module !== 'undefined', P = Nd ? require('../lab/physics_core.js') : window.PHYS, G = 9.80665, RHO = 1025;
+  const SEA_ = globalThis.__SEA = globalThis.__SEA || { rho: 1025, hear: [] }; let RHO = SEA_.rho; SEA_.hear.push(v => { RHO = v; }); // how heavy the water is, kilograms a cubic metre. Set for all at once by TUG.water in tug_physics.js
+  const Nd = typeof module !== 'undefined', P = Nd ? require('../lab/physics_core.js') : window.PHYS, G = 9.80665;
   // hs: significant wave height, tp: peak period, dir: the way the waves run (radians, same directions as headings), seed. Only waves long enough to matter for vessels
   function sea({ hs = 2, tp = 7, dir = 0, seed = 1, depth = 0 } = {}) { if (!(hs > .02)) return []; const S = P.torsethaugen(hs, tp, 5.3), n = [30, 12], out = []; S.parts.forEach((p, i) => { if (p.hs > .05) out.push(...P.components(p, n[i], { seed: seed + i * 77, dir: dir + (i ? .5 : 0), s: i ? 14 : 6, depth, minLength: 9 })); }); out.sort((a, b) => a.k - b.k); return out; }
   // a sea steeper than real seas get (DNV-RP-C205): 1 is the limit
