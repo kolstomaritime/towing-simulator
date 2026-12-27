@@ -83,7 +83,7 @@
   // the point she turns about: where her side does not move sideways. null when she is not turning
   const pivot = q => Math.abs(q.r) < 1.2e-4 ? null : -q.v / q.r;
   // which boat a tug is
-  const boat = (w, t, name) => { t.call = name; if (t.boat === name) return t; t.boat = name; w.kinds = w.kinds || { 'Florø': w.tk }; t.k = w.kinds[name] || (w.kinds[name] = T.make(T.FLEET[name] || {})); if (t.fresh) lay(w, t); if (t.line && t.k.p.tractor) t.line.aft = true; if (t.k.p.idle) T.settle(t.s, t.k, T.cruise(t.k, Math.max(0, t.s.u))); /* clutched in from the start, the thrusters against each other */ return t; };
+  const boat = (w, t, name) => { t.call = name; if (t.boat === name) return t; t.boat = name; w.kinds = w.kinds || (w.sits && w.sits['Florø'] ? {} : { 'Florø': w.tk }); /* w.sits: how deep each boat sits, when somebody has changed it */ t.k = w.kinds[name] || (w.kinds[name] = T.make(T.FLEET[name] || {}, w.sits && w.sits[name])); if (t.k.p.change) { t.s.rise = -t.k.p.sunk; t.s.trim = t.k.p.pitch; } if (t.fresh) lay(w, t); if (t.line && t.k.p.tractor) t.line.aft = true; if (t.k.p.idle) T.settle(t.s, t.k, T.cruise(t.k, Math.max(0, t.s.u))); /* clutched in from the start, the thrusters against each other */ return t; };
   const SIDE = 1; // starboard
 // square to her side, touching, with the end she works with
   function lay(w, t) { const at = t.at, z = half(at) * SIDE, [X, Z] = pose(w.q)(at, z + hl_(t) + .35); Object.assign(t.s, { X, Z, h: w.q.h - Math.PI / 2 + (t.k.p.tractor ? Math.PI : 0) }); const v = B.turn(...B.speedAt(w.q, at, z), -t.s.h); t.s.u = v[0]; t.s.v = v[1]; }

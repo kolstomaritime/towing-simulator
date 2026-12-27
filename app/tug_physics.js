@@ -57,8 +57,8 @@
   /* The hull in strips from stern to bow: how deep each one is (hull, and hull with skeg). Everything the water does to hold her comes from this shape.
      Moving ahead with a little sideways, a strip pushes as the square of its depth, but only where the hull gets deeper on the way aft: behind the deepest place the water lets go. That gives a side force (Y) and a turning effect (N) per m/s of sideways speed.
      Checked on a model test of a 28 m tug (Piaggio, Genoa 2020). Side force and turning effect come out within about a fifth of what was measured there. Holding against turning (R) is right when she turns slowly, but a tug that swings fast is held about 1.7 times harder in the model tests (and 1.8 in another set, TU Delft) */
-  function hull(p) { const n = 40, L = p.lengthWl, dx = L / n, l2 = L / 2, c = p.cut, X = [], TT = [], HH = [];
-    for (let i = 0; i < n; i++) { const x = (i + .5) * dx - l2, xb = c.bow * l2; const t = p.hullT * (x < c.aft ? 1 - c.aftEnd * ((c.aft - x) / (c.aft + l2)) ** c.aftPow : x > xb ? 1 - ((x - xb) / (l2 - xb)) ** c.bowPow : 1), g = p.skeg || [0, 0, 0], h = Math.max(0, Math.min(dx, x + dx / 2 - g[0], g[1] - x + dx / 2)) / dx * g[2]; X.push(x); TT.push(t); HH.push(t + h); }
+  function hull(p, sit) { const n = 40, L = p.lengthWl, dx = L / n, l2 = L / 2, c = p.cut, X = [], TT = [], HH = [];
+    for (let i = 0; i < n; i++) { const x = (i + .5) * dx - l2, xb = c.bow * l2; const t = (p.hullT * (x < c.aft ? 1 - c.aftEnd * ((c.aft - x) / (c.aft + l2)) ** c.aftPow : x > xb ? 1 - ((x - xb) / (l2 - xb)) ** c.bowPow : 1)) + (sit ? sit(x) : 0), g = p.skeg || [0, 0, 0], h = Math.max(0, Math.min(dx, x + dx / 2 - g[0], g[1] - x + dx / 2)) / dx * g[2]; X.push(x); TT.push(Math.max(.05, t)); HH.push(Math.max(.05, t) + h); }
     const way = dir => { const a = HH.map(t => .5 * Math.PI * RHO * .9 * t * t), top = Math.max(...a) * .999, ix = X.map((_, i) => dir > 0 ? n - 1 - i : i), end = ix.filter(i => a[i] >= top).pop(); let Y = 0, N = 0, R = 0, was = 0;
       for (const i of ix) { const x = X[i] + dir * dx / 2, d = Math.max(0, a[i] - was); was += d; Y += d; N += d * x; R += d * x * x - dir * was * X[i] * dx; if (i === end) break; } return { Y, N, R: R * 1.7 }; };
     return { n, dx, X, T: TT, H: HH, ahead: way(1), astern: way(-1), deep: Math.max(...HH), mz: MZ * HH.reduce((q, t) => q + t * t * dx, 0), jz: JZ * HH.reduce((q, t, i) => q + t * t * X[i] ** 2 * dx, 0) }; }
@@ -69,10 +69,28 @@
   const SHAL = [[1.2, 5.6, 4.1, 2.7], [1.5, 2.48, 1.99, 1.51], [1.75, 1.8, 1.53, 1.26], [2, 1.5, 1.34, 1.15], [2.5, 1.27, 1.18, 1.07], [2.75, 1.21, 1.14, 1.05], [3, 1.17, 1.11, 1.04], [5, 1.03, 1.02, 1.01], [8, 1, 1, 1]], DEEP = { mz: 1, Y: 1, N: 1, R: 1, cd: () => 1, res: 1 };
   function shallow(p, depth) { if (!depth || depth > 8 * p.hullT) return DEEP; const q = Math.max(1.2, depth / p.hullT), col = i => table(SHAL.map(a => [a[0], a[i]]), q); return { mz: 1 + 1.75 * q ** -2.8, Y: col(1), N: col(2), R: col(3), cd: t => 1 + (2.5 / p.sideDrag - 1) * Math.min(1 / 1.2, t / depth) ** 2, res: 1 + .57 / q ** 1.79 }; }
 
-  function make(over) {
-    const p = Object.assign({}, FLORO, over), m = p.massT * 1000, L = p.lengthWl, H = hull(p), mx = .15 * m, mz = H.mz, Iz = m * (.25 * L) ** 2, Jz = H.jz;
-    const full = p.bollardT * 1000 * G, top = p.topKn * KN, atTop = full * table(FADE, p.topKn), a = 2500, b = (atTop - a * top * top) / top ** 6; // resistance meets thrust exactly at top speed
+  /* What follows from her shape under water (Kristian, 27 December 2026: "we should be able to adjust how deep the hull sit at front, midship and aft, and the movement should change as a correct result of that").
+     Weight is the water she pushes away. Stability is how wide she is at the waterline against that weight (BM = I / V), how deep the middle of the pushed-away water lies, and how high her own weight sits.
+     The waterline is taken as .82 of length times beam, as on most tugs. Units: metres and cubic metres */
+  const wide = f => 1 - Math.abs(f) ** 4.56;
+  function floats(p, H) { let V = 0, I = 0, S = 0, A = 0; for (let i = 0; i < H.n; i++) { const b = p.beam * wide(H.X[i] / (p.lengthWl / 2)), a = b * H.T[i] * H.dx; V += a; S += a * H.T[i] / 2; I += b ** 3 / 12 * H.dx; A += b * H.dx; } return { V, I, A, down: .88 * S / V }; }
+  /* change: how she lies compared with the numbers above, in metres. {fore, mid, aft: deeper (+) or higher (-) in the water at her bow, midships and stern; kg: her weight sits higher (+) or lower (-); beam, length}.
+     Weight and GM as given are kept for her ordinary draught. From there everything is worked out: a slice of water for every centimetre she sinks, and the same laws as before on the new shape */
+  function make(over, change) { const base = Object.assign({}, FLORO, over); if (!change || !Object.values(change).some(v => v)) return build(base);
+    const c = { fore: 0, mid: 0, aft: 0, kg: 0, beam: 0, length: 0, ...change }, p = { ...base, beam: base.beam + c.beam, lengthWl: base.lengthWl + c.length, loa: base.loa + c.length }, l2 = p.lengthWl / 2, sit = x => { const f = x / l2; return c.mid + (c.fore - c.aft) / 2 * f + ((c.fore + c.aft) / 2 - c.mid) * f * f; };
+    const H0 = hull(base), Hs = hull(p), H1 = hull(p, sit), F0 = floats(base, H0), Fs = floats(p, Hs), F1 = floats(p, H1), fat = base.massT * 1000 / RHO / F0.V; let more = 0, sunk = 0; for (let i = 0; i < H1.n; i++) { const b = p.beam * wide(H1.X[i] / l2) * H1.dx, d = H1.T[i] - Hs.T[i]; more += b * d; sunk += b * d; } sunk /= F1.A;
+    const V0 = fat * F0.V, V = Math.max(.3 * V0, fat * Fs.V + more), gm = (f, v, below) => f.I / v - f.down + below, b0 = base.draught - base.kg, below = b0 + sunk - c.kg, off = base.gm - gm(F0, V0, b0);
+    p.massT = V * RHO / 1000; p.gm = Math.max(.15, gm(F1, V, below) + off); p.kg = base.kg + c.kg; p.draught = base.draught + sunk; p.hullT0 = base.hullT; p.hullT = Math.max(...H1.T); p.thrDepth += sit(p.thrX); p.bowDepth += sit(p.bowX); p.line = { ...p.line, y: p.line.y - sit(p.line.x) }; if (p.aftLine) p.aftLine = { ...p.aftLine, y: p.aftLine.y - sit(p.aftLine.x) };
+    p.windSide -= p.loa * sunk; p.windFront -= p.beam * sunk; p.windHeight -= sunk / 2; p.sunk = sunk; p.pitch = (c.aft - c.fore) / p.lengthWl; p.change = c; p.fuller = (V / V0) ** (2 / 3); /* resistance follows weight to the power of two thirds, the old Admiralty rule */ p.trim = c.aft - c.fore; p.level = x => { const f = x / l2; return c.mid + ((c.fore + c.aft) / 2 - c.mid) * f * f; }; return build(p, sit); }
+
+  /* Trim, moving ahead or astern. By the stern she is steadier, by the bow she wanders more. Measured on ship models as a turning effect that shrinks by .27 x side force x length x trim / depth (Inoue, Hirano and Kijima 1981; the .27 is remembered, not read again in the paper). On fishing boats of about a tug's size and shape
+     that part holds, while the side force and the holding against turning should not be changed (Hokkaido University, Ushio-maru). The strips above agree on the turning effect but not on the rest, so the level hull is worked out in strips and trimmed with this. t: trim by the stern over depth. Going astern her stern goes first, so it is the other way */
+  const trimmed = (W, t, L) => ({ Y: W.Y, N: W.N - .27 * t * W.Y * L, R: W.R });
+  function build(p, sit) {
+    const m = p.massT * 1000, L = p.lengthWl, P0 = p.change ? { ...p, hullT: p.hullT0 } : p, H = hull(P0, sit), mx = .15 * m, mz = H.mz, Iz = m * (.25 * L) ** 2, Jz = H.jz;
+    const full = p.bollardT * 1000 * G, top = p.topKn * KN, atTop = full * table(FADE, p.topKn), fat = p.fuller || 1, a = 2500 * fat, b = (atTop - 2500 * top * top) / top ** 6 * fat; // resistance meets thrust exactly at top speed
     const C = .373 + .023 * p.beam / p.draught - .043 * L / 100, rollT = 2 * C * p.beam / Math.sqrt(p.gm), K = m * G * p.gm, Ir = K * (rollT / 2 / Math.PI) ** 2, Br = 2 * .03 * Math.sqrt(K * Ir), below = p.draught - p.kg; // centre of gravity this far below the water
+    if (p.trim) { const E = hull(P0, p.level), t = p.trim / p.hullT; H.ahead = trimmed(E.ahead, t, L); H.astern = trimmed({ ...E.astern, N: -E.astern.N }, -t, L); H.astern.N *= -1; }
     return { p, m, L, mx, mz, Iz, Jz, H, gml: .6 * L, full, a, b, rollT, K, Ir, Br, below };
   }
   const start = () => ({ t: 0, X: 0, Z: 0, h: 0, u: 0, v: 0, r: 0, heel: 0, hr: 0, thr: [{ a: 0, f: 0 }, { a: 0, f: 0 }], bow: 0, cl: 1, out: {} });
@@ -112,7 +130,7 @@
     if (env.wind > 0) { const W = env.windFrom + Math.PI, gx = s.u + env.current * Math.cos(env.currentTo - s.h), gz_ = s.v + env.current * Math.sin(env.currentTo - s.h), ax = env.wind * Math.cos(W - s.h) - gx, az = env.wind * Math.sin(W - s.h) - gz_, q = .5 * 1.25 * Math.hypot(ax, az); add(q * ax * .65 * p.windFront, q * az * .9 * p.windSide, p.windSideX, 0, p.windHeight); }
     let bend = 0, lift_ = 0; for (const q of pull ? [].concat(pull) : []) { if (q.n > 0) add(q.n * Math.cos(q.dir), q.n * Math.sin(q.dir), q.x, q.z || 0, q.y); if (q.n > 0) bend -= q.n * Math.cos(q.dir) * (q.y + k.below); if (q.up) { lift_ += q.up; bend += q.up * q.x; F[3] -= q.up * ((q.z || 0) * Math.cos(s.heel) + (q.y + k.below) * Math.sin(s.heel)); } }
     // the line also lifts, and pulls high up: her bow goes up or down a little. Weight times arm lengthwise, only for the eye
-    s.thr.forEach((q, i) => { bend += T[i] * Math.cos(q.a) * (q.f < 0 ? -1 : 1) * (p.thrDepth - k.below); }); bend += resist(k, wu) * (.5 * p.hullT - k.below); const ease = Math.min(1, dt / 2); s.trim = (s.trim || 0) + (bend / (k.m * G * k.gml) - (s.trim || 0)) * ease; s.rise = (s.rise || 0) + (lift_ / (RHO * G * .82 * k.L * p.beam) - (s.rise || 0)) * ease;
+    s.thr.forEach((q, i) => { bend += T[i] * Math.cos(q.a) * (q.f < 0 ? -1 : 1) * (p.thrDepth - k.below); }); bend += resist(k, wu) * (.5 * p.hullT - k.below); const ease = Math.min(1, dt / 2); s.trim = (s.trim || 0) + ((p.pitch || 0) + bend / (k.m * G * k.gml) - (s.trim || 0)) * ease; s.rise = (s.rise || 0) + (lift_ / (RHO * G * .82 * k.L * p.beam) - (p.sunk || 0) - (s.rise || 0)) * ease;
     // her own weight goes with her movement over ground, the water that follows her with her movement through the water
     const du = (F[0] + (k.m * s.v + mz * wv) * s.r) / (k.m + k.mx), dv = (F[1] - (k.m * s.u + k.mx * wu) * s.r) / (k.m + mz), dr = (F[2] - (mz - k.mx) * wu * wv) / (k.Iz + k.Jz);
     s.u += du * dt; s.v += dv * dt; s.r += dr * dt;
@@ -137,6 +155,6 @@
   };
   // sidestep like someone who watches the heading: more or less push at the stern
   const keep = (s, k, dir, f, h0) => SET.side(dir, f, k, Math.max(-.8, Math.min(.8, dir * (k.p.thrX < 0 ? 1 : -1) * (wrap(s.h - h0) * 12 + s.r * 45))));
-  const TUG = { FLORO, KINN, TRACTOR, FALCON, FLEET, make, start, step, lever, settle, cruise, asked, SET, keep, CALM, KN, D, G, RHO, resist, gz, wrap, shallow };
+  const TUG = { floats, FLORO, KINN, TRACTOR, FALCON, FLEET, make, start, step, lever, settle, cruise, asked, SET, keep, CALM, KN, D, G, RHO, resist, gz, wrap, shallow };
   if (typeof module !== 'undefined') module.exports = TUG; else window.TUG = TUG;
 })();

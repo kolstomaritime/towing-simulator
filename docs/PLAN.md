@@ -134,6 +134,14 @@ Kristian: bridle first, then round to the side, and fast there with mooring rope
 - *Which way (0.27.2):* it depends, but most often with his stern at her bow, so it is an easy swing round when he lets go. The menu does that when the bridle is on, and the other way is still a choice. Tested the whole way: fast, let go, bow out and round, towing ahead
 - Ask Kristian: how strong the mooring ropes are
 
+## Movement follows from the shape (0.28.0, 27 December 2026)
+Kristian: "we should be able to adjust how deep the hull sit at front, midship and aft, and the movement should change as a correct result of that". When the physics are there, better technical information gives better movement by itself. Until now weight, GM and depth were typed in one by one, so a deeper hull did not get heavier.
+- *Now (`make(over, change)` in `app/tug_physics.js`):* the numbers of each boat hold for her ordinary draught. From there: weight = water pushed away, GM = BM + the two centres, added water, drag sideways and turning in strips from the new depth, resistance as weight to the power of two thirds, thrusters and lines move up or down with her. Beam, length and height of her weight can be changed the same way. When we get the papers: put in the real weight, GM and KG with the draught they are for
+- *Trim:* by the stern steadier, by the bow she wanders. The turning effect follows ship model tests (Inoue and others 1981), and only that part, because tests of a fishing boat of a tug's size said so. Our own strips gave the same direction and about half to three quarters as much
+- *Barge:* depth forward and aft in "Under tow". A metre by the stern: 6 degrees out to the side, level 18, half a metre by the bow 21
+- *Not yet:* big heel (still a guess for each boat), the depth of the container ship, ballast that moves her weight up or down by itself
+- *The last metres beside a ship:* our flat-surface calculation gave too little pull. Multiplied by a curve fitted to nine runs in a towing tank (Fonfach 2010): 1 to 1.6 m off within 5 %, 10 to 14 m off right on average but up to two thirds wrong in single runs. Part of the old miss was that the tanker in our test was too slim. Closer than half a metre is still uncertain
+
 **Later, for training:** replay from above, Kristian's own run saved as the example, exercises from easy to hard, surprises. Real 3D printed handles; a PlayStation controller works now.
 
 **The approach, as Kristian does it (24 December 2026):**
