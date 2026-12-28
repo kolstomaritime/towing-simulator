@@ -176,3 +176,10 @@ Not approved training, not a towing calculation, not a stability assessment. No 
 - The waterline is now fine at the bow and nearly square at the stern on the three ASD tugs, and a little wider the deeper she sits. So more trim by the stern also means a little more weight.
 - `list()` gives the heel for a steady pull to the side: pull x arm against weight x righting arm.
 - Still guesses: KG and GM of the other four, skeg on all but the Falcon, how fast the roll dies out, doors and hatches (all taken as shut).
+
+## 0.30.0: fuel and water as weight times arm (28 December 2026)
+
+- Kristian: how much fuel is on board depends on the jobs ahead and whether they have been abroad (they always fill up there, it is cheaper). Never more than 25 t of fresh water, because "the bow gets so sluggish to move if you have more".
+- So there is no usual loading. The papers file can hold `load`: light ship, fuel and water as weights at their arms, and the booklet's tables. `T.loading({fuel, water})` sets it, `T.loaded()` says how she lies. `lies` still works for a file with ready loadings.
+- His remark was used as a test. The weight alone did too little. What was missing: weight and following water that sit forward tie sideways movement and turning together (`xg` and `lop` in `step()`). It counts only for the change from how she normally lies, so boats nobody has changed move as before.
+- Not known: which tanks the 25 t go in. The page says "forward tanks".
