@@ -167,3 +167,12 @@ Stability book. Wire and chain certificates. Roll period (10 rolls, divided by 1
 
 ## Limits
 Not approved training, not a towing calculation, not a stability assessment. No certificates, drawings, photos or real tow details in this repository.
+
+## 0.29.0: a boat's own papers, and the righting arm from her shape (28 December 2026)
+
+- Kristian sent Florø's stability papers. **Papers from aboard never go in this repository.** It is public. Her numbers live in a file on his computer, loaded under "How deep she sits" (Tug alone, Larvik, Free mode), kept in the program's own folder and never sent. Without it Florø has the old guesses, and the page says so.
+- The file (`T.papers` in `app/tug_physics.js`): `boat`, `source`, `hull` (draught, massT, km, kg, lengthWl, hullT, and if known skeg, windSide, windHeight, free), `kn` (angles, rows of tonnes and cross curves), `usual`, `lies` (name, fore, aft, kg, slack = what half-full tanks take off GM). Every number is checked, and a wrong file changes nothing. `T.tanks(i)` picks how she is loaded.
+- The righting arm is no longer a guessed curve. `arms()` cuts her in slices, lays her over and sinks her until she pushes away her weight. Deck, forecastle and house count when they go under. Checked against the formula for a box, and privately against a real booklet: weights within about 1 %, KM within about 6 cm at ordinary draughts. From shape alone the arm is a few centimetres short past 25 degrees, so the other four boats are shown a little weaker there than they probably are.
+- The waterline is now fine at the bow and nearly square at the stern on the three ASD tugs, and a little wider the deeper she sits. So more trim by the stern also means a little more weight.
+- `list()` gives the heel for a steady pull to the side: pull x arm against weight x righting arm.
+- Still guesses: KG and GM of the other four, skeg on all but the Falcon, how fast the roll dies out, doors and hatches (all taken as shut).
