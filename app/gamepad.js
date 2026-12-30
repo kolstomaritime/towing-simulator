@@ -21,8 +21,8 @@
   /* st: from make(). c: the handles now {port:{a,f}, stbd:{a,f}, bow}. way: 1 facing forward, -1 facing aft.
      lo: 0 for handles that cannot push backwards. Pressing both sticks in at once is a button of its own (sticksIn). Two quick taps on a shoulder button set the pitch on that handle to 0.
      Returns {c, used, press, click}: new handles, whether he touched anything that steers, which buttons were just pressed, and 2 when a handle fell into a notch, 1 when it came out of one */
-  function read(st, g, c, way, dt, lo = -1) {
-    const q = look(g), n = { ...c, port: { ...c.port }, stbd: { ...c.stbd } }, press = {}; let used = false, click = 0; st.t += dt;
+  function read(st, g, c, way, dt, lo = -1, q = look(g)) {
+    const n = { ...c, port: { ...c.port }, stbd: { ...c.stbd } }, press = {}; let used = false, click = 0; st.t += dt;
     for (const i of [0, 1]) {
       const h = n[(i === 0) === (way > 0) ? 'port' : 'stbd'], [x, y] = q.sticks[i];
       if (Math.hypot(x, y) > AIM) { const a = notch(h.a, Math.atan2(x * way, -y * way)), was = inNotch(h.a), is = inNotch(a); if (is && (!was || off(a, h.a) > .1)) click = 2; else if (was && !is) click = Math.max(click, 1); h.a = a; used = true; }
@@ -36,6 +36,13 @@
     if (press.cross) { n.port.f = n.stbd.f = n.bow = st.bow = 0; st.stop = [1, 1]; used = true; }
     return { c: n, used, press, click, reel: q.dnd - q.upd };
   }
-  const P = { make, read, look, notch, inNotch, knock };
+  /* A Voith boat has a wheel and two levers {port, stbd, wheel}. The shoulder buttons move the levers as they move the pitch on the others. A stick (or the arrows) turns the wheel, faster the further it is pushed, and the wheel stays where it is left: about 1.7 s from midships to hard over. It stops at midships until the stick is let go. Circle: wheel midships. Cross: everything to 0 */
+  function wheel(st, g, v, dt) {
+    const q = look(g), a = q.sticks[0][0], b = q.sticks[1][0], x0 = (Math.abs(a) > Math.abs(b) ? a : b) + q.right - q.left, x = Math.abs(x0) < .2 ? 0 : Math.max(-1, Math.min(1, x0)), r = read(st, g, { port: { a: 0, f: v.port }, stbd: { a: 0, f: v.stbd }, bow: 0 }, 1, dt, -1, { ...q, sticks: [[0, 0], [0, 0]], left: 0, right: 0 }), n = { port: r.c.port.f, stbd: r.c.stbd.f, wheel: v.wheel }; let { used, click } = r;
+    if (!x) st.mid = false; else { used = true; if (!st.mid) { const w = Math.max(-1, Math.min(1, v.wheel + x * .6 * dt)); if (v.wheel * w < 0 || (w === 0 && v.wheel)) { n.wheel = 0; st.mid = true; click = 2; } else { if (!v.wheel && w) click = Math.max(click, 1); n.wheel = w; } } }
+    if (r.press.circle || r.press.cross) { if (n.wheel) click = 2; n.wheel = 0; st.mid = true; used = true; }
+    return { v: n, used, press: r.press, click };
+  }
+  const P = { make, read, wheel, look, notch, inNotch, knock };
   if (typeof module !== 'undefined') module.exports = P; else window.PAD = P;
 })();

@@ -183,3 +183,16 @@ Not approved training, not a towing calculation, not a stability assessment. No 
 - So there is no usual loading. The papers file can hold `load`: light ship, fuel and water as weights at their arms, and the booklet's tables. `T.loading({fuel, water})` sets it, `T.loaded()` says how she lies. `lies` still works for a file with ready loadings.
 - His remark was used as a test. The weight alone did too little. What was missing: weight and following water that sit forward tie sideways movement and turning together (`xg` and `lop` in `step()`). It counts only for the change from how she normally lies, so boats nobody has changed move as before.
 - Not known: which tanks the 25 t go in. The page says "forward tanks".
+
+## 0.31.0: a Voith test boat, and practice for every boat (30 December 2026)
+
+- Kristian: "I have minimal experience with that system so it would be cool to have a testboat just to get the basic steering learned." She is on Tug alone only. None of the company's boats, and kept out of `FLEET` (`TUG.TEST`, `TUG.of(name)`), so Larvik and Free mode do not see her.
+- One wheel and two levers, scales 10-0-10 (`app/voith.js`). `T.vsp({port, stbd, wheel})` makes the ordinary `{a, f}` handles of it, `T.levers()` goes back, so the buttons move the wheel and levers on the screen.
+- From Voith's manoeuvring manual: the wheel goes before the levers (wheel 5: 55 % ahead and 45 % sideways, wheel 10: 25 and 75 %), which lever goes ahead when she goes sideways, and stopping lengths. From the maker: 3 to 5 s from full one way to full the other. From books: about 65 % left straight sideways, because each unit stands in the race of the other. That last one is not put in: our rule for thrusters side by side gives 63 %.
+- The push goes straight from one way to the other through nothing (`voith` in `step()`), no thruster has to turn round. The blades go round at a steady speed, so what counts is their lean against the water that comes in (`FREE`): levers at 0 brake her, a little astern at speed bites hard.
+- Stopping from full speed with the levers at 6 astern: 45 m here, about one ship length (35 m) in the manual, which does not say how big a boat or how fast.
+- Not in: that too much lean overloads the engines. The manual says at most 10 running free, 9 pushing, 8 pulling.
+- Guesses: places of units and skeg, KG, GM, hull depth, how far the wheel goes round, engine sound, everything above water.
+- Practice (`app/practise.js`): a yellow outline to stop in, six places, any boat. Only the result counts. The limits (3 m, 8 degrees, 0.4 knots, 3 s) are ours.
+- The PlayStation controller works on Tug alone too.
+- Found, not changed: the height of the weight (`kg`) of the two tractors and the Falcon is counted from the hull, but used as if counted from under the skeg, so their weight sits 1.7 to 2.3 m too low in the calculation. GM and steady heel are not touched by it, sudden heel is: 40 t from the side gives 23 degrees at most now and 16 with it mended. A pull of 120 t then no longer lays the tractor right over (51 degrees). That is a question for Kristian before it is changed.
