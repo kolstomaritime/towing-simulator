@@ -7,7 +7,7 @@ A Windows program for towing with VB Florø and the four other boats: free play,
 ## In this repository
 - `app/index.html` – look at the tug (open it in a browser, works without internet)
 - `app/tug.js` – the tug, built from numbers. The top of the file says what is measured, read from photos and guessed
-- `app/fleet3d.js` – Kinn, Sløvåg, Årdal and Norwegian Falcon, built the same way
+- `app/fleet3d.js` – Kinn, Sløvåg, Årdal, Norwegian Falcon and a Voith test boat, built the same way
 - `app/view.js` – the viewer: look at all five boats
 - `shell/` – the Windows program. `app/version.json` holds the version. To send out an update: change the number and the notes there, run `node tools/pack.js`, and push. The program finds it in `updates/`
 - `lab/index.html` – test bench 1: the tow wire (open in a browser)

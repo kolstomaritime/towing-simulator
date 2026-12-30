@@ -33,14 +33,14 @@
   }
 
   /* tug + wire + bridle + barge. opt: {L, h0: how she is turned at the start, single: one line to the middle of the bow, skeg: 0..1, spread} */
-  const TUGX = -15.35, H = 1 / 240;
-  function make(opt) { return { k: T.make(), kb: B.make(opt && opt.barge), opt: Object.assign({ L: 400, single: false, skeg: 0, spread: 8, kn: 5, h0: 0 }, opt) }; }
-  function start(o) { const { k, kb, opt } = o, s = T.start(), U = opt.kn * T.KN, HH = Math.max(3e4, B.ahead(kb, U)); const w = new Wire3(opt.L, opt.n || 30, opt.gear), span = w.hang([TUGX, 0, 0], HH), bx = TUGX - span - (opt.single ? 0 : Math.sqrt(GEAR.legL ** 2 - opt.spread ** 2)) - kb.p.length / 2 * Math.cos(opt.h0) + (opt.single ? 0 : opt.spread * Math.abs(Math.sin(opt.h0))), b = B.start(bx, -kb.p.length / 2 * Math.sin(opt.h0), opt.h0); s.u = U; b.u = U * Math.cos(opt.h0); b.v = -U * Math.sin(opt.h0); // turned, but with the bow behind the tug and the chains just slack
-    for (let i = 0; i <= w.n; i++) w.v[3 * i] = U; return { s, b, w, t: 0, want: opt.L }; }
+  const H = 1 / 240;
+  function make(opt) { const k = T.make(T.of(opt && opt.boat || 'Florø')); return { k, tx: k.p.aftLine.x /* where the wire leaves her */, kb: B.make(opt && opt.barge), opt: Object.assign({ L: 400, single: false, skeg: 0, spread: 8, kn: 5, h0: 0 }, opt) }; }
+  function start(o) { const { k, kb, opt, tx: TUGX } = o, s = T.start(), U = opt.kn * T.KN, HH = Math.max(3e4, B.ahead(kb, U)); const w = new Wire3(opt.L, opt.n || 30, opt.gear), span = w.hang([TUGX, 0, 0], HH), bx = TUGX - span - (opt.single ? 0 : Math.sqrt(GEAR.legL ** 2 - opt.spread ** 2)) - kb.p.length / 2 * Math.cos(opt.h0) + (opt.single ? 0 : opt.spread * Math.abs(Math.sin(opt.h0))), b = B.start(bx, -kb.p.length / 2 * Math.sin(opt.h0), opt.h0); s.u = U; b.u = U * Math.cos(opt.h0); b.v = -U * Math.sin(opt.h0); // turned, but with the bow behind the tug and the chains just slack
+    for (let i = 0; i <= w.n; i++) w.v[3 * i] = U; return { s, b, w, t: 0, want: opt.L, tx: TUGX }; }
   // a point fixed to a vessel. f: how she lies in the waves (float.js), or nothing in calm water
   function at(q, x, z, f, roll, rate) { const [a, c] = B.turn(x, z, q.h), [vx, vz] = B.speedAt(q, x, z), y = f ? F0.lift(f, x, z, roll, rate) : [0, 0]; return { p: [q.X + a, y[0], q.Z + c], v: [vx, y[1], vz] }; }
   function step(o, q, c, env, h = H) {
-    const { k, kb, opt } = o, { s, b, w } = q, L2 = kb.p.length / 2, sea = q.sea && q.sea.length ? q.sea : null;
+    const { k, kb, opt, tx: TUGX } = o, { s, b, w } = q, L2 = kb.p.length / 2, sea = q.sea && q.sea.length ? q.sea : null;
     // the water is looked at 60 times a second, and in between it is taken as unchanged
     if (sea) { if (!q.fs) { q.ft = F0.tug(k); q.fb = F0.barge(kb); q.fs = F0.start(); q.fl = F0.start(); q.nextLook = 0; q.seaAt = q.t; /* a new sea builds up over 25 seconds */ } if (q.t >= q.nextLook) { q.nextLook = q.t + 1 / 60 - 1e-6; const amp = q.amp = Math.min(1, (q.t - q.seaAt) / 25); s.flow = F0.look(q.ft, q.fs, s, sea, q.t, { x: k.m + k.mx, z: k.m + k.mz, n: k.Iz + k.Jz, mx: k.mx, mz: k.mz }, s.heel, s.hr, amp); b.flow = F0.look(q.fb, q.fl, b, sea, q.t, { x: kb.m + kb.mx, z: kb.m + kb.mz, n: kb.Iz }, q.fl.r, 0, amp); } } else if (q.fs) { q.fs = null; s.flow = b.flow = null; } if (w.L !== q.want) w.L += Math.max(-.5 * h, Math.min(.5 * h, q.want - w.L)); // winch half a metre a second, spread over the whole wire
     const A = at(s, TUGX, 0, q.fs, s.heel, s.hr), fair = opt.single ? [at(b, L2, 0, q.fl)] : [at(b, L2, -opt.spread, q.fl), at(b, L2, opt.spread, q.fl)]; w.step(h, A, opt.single ? fair[0] : { legs: fair });
@@ -50,13 +50,15 @@
     q.F = F; T.step(s, k, c, env, h, pull); B.step(b, kb, F, env, h, opt.skeg); if (q.fs) { const up = t * (w.p[4] - w.p[1]) / d; F0.step(q.ft, q.fs, h, { y: up, p: up * TUGX, r: 0 }); F0.step(q.fb, q.fl, h, load); } q.t += h; return q;
   }
   // how far out to the side the barge is, seen from the tug along the way she is heading (degrees), and how the barge herself is turned
-  const sheer = q => { const A = at(q.s, TUGX, 0), dx = A.p[0] - q.b.X, dz = A.p[2] - q.b.Z; return { off: T.wrap(Math.atan2(dz, dx) - q.s.h), yaw: T.wrap(q.b.h - q.s.h) }; };
+  const sheer = q => { const A = at(q.s, q.tx, 0), dx = A.p[0] - q.b.X, dz = A.p[2] - q.b.Z; return { off: T.wrap(Math.atan2(dz, dx) - q.s.h), yaw: T.wrap(q.b.h - q.s.h) }; };
   // a steady hand on the wheel: both handles together
-  function helm(s, course, f) { const e = T.wrap(course - s.h), a = -Math.max(-.6, Math.min(.6, e * 1.6 - s.r * 14)); return { port: { a, f }, stbd: { a, f }, bow: 0 }; }
+  function helm(s, course, f, k) { const e = T.wrap(course - s.h), a = -Math.max(-.6, Math.min(.6, e * 1.6 - s.r * 14)); return k && k.p.thrX > 0 ? bows(k, s, -a, f) : { port: { a, f }, stbd: { a, f }, bow: 0 }; }
+  // a boat that is steered with her bow: the other way over, and more of it, because her propellers sit nearer to the middle. f: like the pitch on the others, so the pull falls when she runs
+  const bows = (k, s, a, f) => { f *= 1 - Math.max(0, s.u) / T.FREE; const y = Math.max(-.5, Math.min(.5, Math.max(.35, f) * Math.sin(a) * 12.35 / k.p.thrX)); return T.lever(k, { port: { a: Math.atan2(y, f), f: Math.hypot(y, f) }, stbd: { a: Math.atan2(y, f), f: Math.hypot(y, f) }, bow: 0 }, s); };
   /* An ordinary autopilot: it sees the heading a little late, leaves small errors alone and moves the handles slowly,
      so the tow pushes her off before she answers. Tuned to Kristian's description (24 December 2026), not to a real autopilot. */
-  function autopilot() { let seen = null, rate = 0, sum = 0, act = 0; const LATE = 4, DEAD = 1.5 * T.D, SPEED = 2.5 * T.D, lim = (x, a) => Math.max(-a, Math.min(a, x));
-    return (s, course, f, h) => { if (seen === null) seen = s.h; const old = seen; seen += (s.h - seen) * h / LATE; rate += ((seen - old) / h - rate) * h / LATE; const e = T.wrap(course - seen), x = Math.abs(e) < DEAD ? 0 : e - Math.sign(e) * DEAD; sum = lim(sum + x * h * .008, .12); act += lim(lim(x * .8 - rate * 3 + sum, .35) - act, SPEED * h); return { port: { a: -act, f }, stbd: { a: -act, f }, bow: 0 }; }; }
-  const W = { autopilot, GEAR, Wire3, make, start, step, sheer, helm, H, TUGX, at };
+  function autopilot(k) { let seen = null, rate = 0, sum = 0, act = 0; const LATE = 4, DEAD = 1.5 * T.D, SPEED = 2.5 * T.D, lim = (x, a) => Math.max(-a, Math.min(a, x));
+    return (s, course, f, h) => { if (seen === null) seen = s.h; const old = seen; seen += (s.h - seen) * h / LATE; rate += ((seen - old) / h - rate) * h / LATE; const e = T.wrap(course - seen), x = Math.abs(e) < DEAD ? 0 : e - Math.sign(e) * DEAD; sum = lim(sum + x * h * .008, .12); act += lim(lim(x * .8 - rate * 3 + sum, .35) - act, SPEED * h); return k && k.p.thrX > 0 ? bows(k, s, act, f) : { port: { a: -act, f }, stbd: { a: -act, f }, bow: 0 }; }; }
+  const W = { autopilot, GEAR, Wire3, make, start, step, sheer, helm, H, at };
   if (N) module.exports = W; else window.TOW = W;
 })();

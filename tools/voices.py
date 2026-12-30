@@ -6,14 +6,14 @@ D = sys.argv[1]; R = json.loads(subprocess.check_output(['node', '-e', "const S=
 from piper_tts import PiperVoice, SynthesisConfig
 from kokoro_onnx import Kokoro
 no = PiperVoice.load(f'{D}/no-talesyntese-medium.onnx', config_path=f'{D}/no-talesyntese-medium.onnx.json'); en = Kokoro(f'{D}/kokoro-v1.0.onnx', f'{D}/voices-v1.0.bin')
-SOUND = {'Florø': 'flˈuːɹɜː', 'Kinn': 'kˈɪn', 'Sløvåg': 'slˈɜːvɔːɡ', 'Årdal': 'ˈɔːdɑːl', 'Falcon': 'fˈælkən'}
+SOUND = {'Florø': 'flˈuːɹɜː', 'Kinn': 'kˈɪn', 'Sløvåg': 'slˈɜːvɔːɡ', 'Årdal': 'ˈɔːdɑːl', 'Falcon': 'fˈælkən', 'Voith': 'fˈɔɪt'}
 def trim(a, r):
     a = np.asarray(a, float); e = np.convolve(np.abs(a), np.ones(r // 100) / (r // 100), 'same'); k = np.where(e > e.max() * .012)[0]; a = a[max(0, k[0] - r // 22):k[-1] + r // 16]; n = r // 200; a[:n] *= np.linspace(0, 1, n); a[-n:] *= np.linspace(1, 0, n)
     v = np.sqrt(np.mean(a[np.abs(a) > .05 * np.abs(a).max()] ** 2)); return np.clip(a / v * .16, -.98, .98)
 def pack(a, r):
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(r); w.writeframes((a * 32767).astype('<i2').tobytes()); w.close()
     return subprocess.run(['ffmpeg', '-v', 'error', '-f', 'wav', '-i', '-', '-ac', '1', '-ar', '16000', '-c:a', 'libopus', '-b:a', '13k', '-application', 'voip', '-map_metadata', '-1', '-f', 'ogg', '-'], input=b.getvalue(), capture_output=True, check=True).stdout
-def norsk(t): t = t.replace('Baugpropell', '[[bˈæʉɡprupˌɛl]]'); c = np.concatenate([np.frombuffer(x.audio_int16_bytes, '<i2') for x in no.synthesize(t + ('' if t[-1] in '.!' else '.'), SynthesisConfig(length_scale=1.1, noise_scale=.5, noise_w_scale=.6))]) / 32768; return trim(c, 22050), 22050
+def norsk(t): t = t.replace('Baugpropell', '[[bˈæʉɡprupˌɛl]]').replace('Voith', 'Foit'); c = np.concatenate([np.frombuffer(x.audio_int16_bytes, '<i2') for x in no.synthesize(t + ('' if t[-1] in '.!' else '.'), SynthesisConfig(length_scale=1.1, noise_scale=.5, noise_w_scale=.6))]) / 32768; return trim(c, 22050), 22050
 def english(t, name=False):
     a, r = en.create(SOUND[t] + '.' if name else t[0].upper() + t[1:] + ('' if t[-1] in '.!' else '.'), voice='bm_george', speed=1.12, lang='en-gb', is_phonemes=name); return trim(a, r), r
 if __name__ == '__main__':

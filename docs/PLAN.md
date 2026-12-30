@@ -195,4 +195,15 @@ Not approved training, not a towing calculation, not a stability assessment. No 
 - Guesses: places of units and skeg, KG, GM, hull depth, how far the wheel goes round, engine sound, everything above water.
 - Practice (`app/practise.js`): a yellow outline to stop in, six places, any boat. Only the result counts. The limits (3 m, 8 degrees, 0.4 knots, 3 s) are ours.
 - The PlayStation controller works on Tug alone too.
-- Found, not changed: the height of the weight (`kg`) of the two tractors and the Falcon is counted from the hull, but used as if counted from under the skeg, so their weight sits 1.7 to 2.3 m too low in the calculation. GM and steady heel are not touched by it, sudden heel is: 40 t from the side gives 23 degrees at most now and 16 with it mended. A pull of 120 t then no longer lays the tractor right over (51 degrees). That is a question for Kristian before it is changed.
+- Found: the height of the weight of the tractors and the Falcon was counted from the wrong place. Mended in 0.32.0.
+
+## 0.32.0: the Voith boat everywhere, and the weight of three boats where it belongs (30 December 2026)
+
+- Kristian: "Fix that please and if the Voith is not usable in all modes make her so."
+- **The weight.** `kg` is counted from under the skeg, as the draught is. For the tractors and the Falcon it had been counted from the hull, so their weight sat 2.3 and 1.65 m too low. GM and steady heel are as before. Sudden heel is less: 40 t from the side through a tractor's window gives 16 degrees at most (was 23), 120 t gives 51 and she comes up again (was: over). About 160 t takes her over.
+- **The Voith boat** is in `FLEET` now: Larvik with one or two tugs and two players, the exercises, Free mode with ship and barge, the approach to the barge, and Under tow. She works like a tractor: stern to the ship, line aft.
+- `T.lever(k, push, s)`: for a Voith boat the blades must lean more the faster she goes, to give the same push. The helmsman for the radio tugs and the autopilot under tow use it. People get the raw levers: at 5 knots levers at 0 brake her.
+- Facing aft the console is turned half round, as the round handles are. The wheel turns her the way it is turned in both directions. How a real one is built for facing aft is not known to us.
+- Approach and Under tow could only be done with Florø. Now there is a choice of Florø or the Voith boat. The other four are not there yet.
+- Not for her: "Line by your propeller" (her propellers are far from the line, as on the tractors) and scissoring.
+- Under tow the text with what the handles do was never shown: two things on the page had the same name.

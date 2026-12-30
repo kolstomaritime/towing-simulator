@@ -36,12 +36,12 @@
     if (press.cross) { n.port.f = n.stbd.f = n.bow = st.bow = 0; st.stop = [1, 1]; used = true; }
     return { c: n, used, press, click, reel: q.dnd - q.upd };
   }
-  /* A Voith boat has a wheel and two levers {port, stbd, wheel}. The shoulder buttons move the levers as they move the pitch on the others. A stick (or the arrows) turns the wheel, faster the further it is pushed, and the wheel stays where it is left: about 1.7 s from midships to hard over. It stops at midships until the stick is let go. Circle: wheel midships. Cross: everything to 0 */
-  function wheel(st, g, v, dt) {
-    const q = look(g), a = q.sticks[0][0], b = q.sticks[1][0], x0 = (Math.abs(a) > Math.abs(b) ? a : b) + q.right - q.left, x = Math.abs(x0) < .2 ? 0 : Math.max(-1, Math.min(1, x0)), r = read(st, g, { port: { a: 0, f: v.port }, stbd: { a: 0, f: v.stbd }, bow: 0 }, 1, dt, -1, { ...q, sticks: [[0, 0], [0, 0]], left: 0, right: 0 }), n = { port: r.c.port.f, stbd: r.c.stbd.f, wheel: v.wheel }; let { used, click } = r;
+  /* A Voith boat has a wheel and two levers {port, stbd, wheel}. The shoulder buttons move the levers as they move the pitch on the others. A stick (or the arrows) turns the wheel, faster the further it is pushed, and the wheel stays where it is left: about 1.7 s from midships to hard over. It stops at midships until the stick is let go. Circle, or both sticks pressed in: wheel midships. Cross: everything to 0 */
+  function wheel(st, g, v, dt, way = 1, free = true) { /* way: -1 facing aft, then L1 and L2 are the starboard lever. free: circle is not needed for anything else */
+    const q = look(g), a = q.sticks[0][0], b = q.sticks[1][0], x0 = (Math.abs(a) > Math.abs(b) ? a : b) + q.right - q.left, x = Math.abs(x0) < .2 ? 0 : Math.max(-1, Math.min(1, x0)), r = read(st, g, { port: { a: 0, f: v.port }, stbd: { a: 0, f: v.stbd }, bow: 0 }, way, dt, -1, { ...q, sticks: [[0, 0], [0, 0]], left: 0, right: 0 }), n = { port: r.c.port.f, stbd: r.c.stbd.f, wheel: v.wheel }; let { used, click } = r;
     if (!x) st.mid = false; else { used = true; if (!st.mid) { const w = Math.max(-1, Math.min(1, v.wheel + x * .6 * dt)); if (v.wheel * w < 0 || (w === 0 && v.wheel)) { n.wheel = 0; st.mid = true; click = 2; } else { if (!v.wheel && w) click = Math.max(click, 1); n.wheel = w; } } }
-    if (r.press.circle || r.press.cross) { if (n.wheel) click = 2; n.wheel = 0; st.mid = true; used = true; }
-    return { v: n, used, press: r.press, click };
+    if (free && r.press.circle || r.press.sticksIn || r.press.cross) { if (n.wheel) click = 2; n.wheel = 0; st.mid = true; used = true; }
+    return { v: n, used, press: r.press, click, reel: r.reel };
   }
   const P = { make, read, wheel, look, notch, inNotch, knock };
   if (typeof module !== 'undefined') module.exports = P; else window.PAD = P;
